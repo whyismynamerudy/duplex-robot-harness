@@ -31,7 +31,7 @@ class Loop:
         self.landmark = None
         if os.getenv('DUPLEX_LANDMARK') == '1':
             from .landmark import Landmark
-            self.landmark = Landmark()
+            self.landmark = Landmark(lift=os.getenv('DUPLEX_LIFT') == '1')
         self.driver = Driver(self,self.observe())
         self.memory = None
         self.surface_hint = None
@@ -80,6 +80,12 @@ class Loop:
                 status.append(f'{key[0].upper()} {xyz[0]},{xyz[1]},{xyz[2]} g{arm.gripper:.2f}')
         if self.surface_hint:
             status.insert(0, self.surface_hint)
+        if self.landmark and self.landmark.lift:
+            # Preserve the entire advisory within the RUA 120-character limit.
+            if len(" | ".join(status)) > 120:
+                status[0] = status[0].split(" | ")[0]
+            if len(" | ".join(status)) > 120:
+                raise ValueError("lift advisory exceeds policy status budget")
         self.policy.submit(s.seq,dict(head=s.images['head'], left=s.images['left_wrist'],
             right=s.images['right_wrist'])," | ".join(status),captured=stamp)
 

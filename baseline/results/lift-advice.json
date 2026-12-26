@@ -1,0 +1,142 @@
+{
+  "validation": [
+    {
+      "inline": false,
+      "ticks": 191,
+      "unknown": 17,
+      "actual_high": 0,
+      "supported": 0,
+      "false_high": 0,
+      "true_high": 0,
+      "final_truth_mm": 82.08,
+      "final": {
+        "tick": 213,
+        "lift_mm": 123.49000000000001,
+        "margin_mm": 6.919,
+        "verdict": "uncertain"
+      },
+      "final_message": null
+    },
+    {
+      "inline": false,
+      "ticks": 82,
+      "unknown": 2,
+      "actual_high": 0,
+      "supported": 0,
+      "false_high": 0,
+      "true_high": 0,
+      "final_truth_mm": 77.66,
+      "final": {
+        "tick": 121,
+        "lift_mm": 107.81,
+        "margin_mm": 17.868,
+        "verdict": "uncertain"
+      },
+      "final_message": null
+    },
+    {
+      "inline": false,
+      "ticks": 191,
+      "unknown": 17,
+      "actual_high": 0,
+      "supported": 0,
+      "false_high": 0,
+      "true_high": 0,
+      "final_truth_mm": 0.0,
+      "final": {
+        "tick": 213,
+        "lift_mm": 0.295,
+        "margin_mm": 3.0,
+        "verdict": "below"
+      },
+      "final_message": null
+    },
+    {
+      "inline": false,
+      "ticks": 335,
+      "unknown": 27,
+      "actual_high": 0,
+      "supported": 0,
+      "false_high": 0,
+      "true_high": 0,
+      "final_truth_mm": 94.66,
+      "final": {
+        "tick": 384,
+        "lift_mm": 91.69,
+        "margin_mm": 4.705,
+        "verdict": "below"
+      },
+      "final_message": null
+    },
+    {
+      "inline": false,
+      "ticks": 191,
+      "unknown": 5,
+      "actual_high": 21,
+      "supported": 20,
+      "false_high": 0,
+      "true_high": 20,
+      "final_truth_mm": 113.15,
+      "final": {
+        "tick": 213,
+        "lift_mm": 130.89499999999998,
+        "margin_mm": 6.834,
+        "verdict": "supported"
+      },
+      "final_message": null
+    }
+  ],
+  "extension": [
+    {
+      "inline": false,
+      "ticks": 221,
+      "unknown": 17,
+      "actual_high": 0,
+      "supported": 0,
+      "false_high": 0,
+      "true_high": 0,
+      "final_truth_mm": 82.08,
+      "final": {
+        "tick": 243,
+        "lift_mm": 124.305,
+        "margin_mm": 7.518,
+        "verdict": "uncertain"
+      },
+      "final_message": null
+    },
+    {
+      "inline": false,
+      "ticks": 368,
+      "unknown": 27,
+      "actual_high": 22,
+      "supported": 20,
+      "false_high": 0,
+      "true_high": 20,
+      "final_truth_mm": 129.93,
+      "final": {
+        "tick": 417,
+        "lift_mm": 128.32,
+        "margin_mm": 6.923,
+        "verdict": "supported"
+      },
+      "final_message": null
+    }
+  ],
+  "shovel": {
+    "inline": true,
+    "ticks": 62,
+    "unknown": 21,
+    "actual_high": 0,
+    "supported": 0,
+    "false_high": 0,
+    "true_high": 0,
+    "final_truth_mm": 75.48,
+    "final": {
+      "tick": 86,
+      "lift_mm": null,
+      "margin_mm": null,
+      "verdict": "unknown"
+    },
+    "final_message": "memory: lift unknown; verify 100mm before done | lost 21t | arm right | L -300,-207,922 g1.00 | R 253,-171,956 g0.04"
+  }
+}

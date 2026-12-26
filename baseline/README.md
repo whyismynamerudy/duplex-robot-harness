@@ -673,3 +673,56 @@ Ticket 16 arrived at a frame age of 2,024 ms and was discarded. Ticket
 17 requested finish on the same connection. There were zero reconnects
 and zero model cancels. This one trial exercised late reply recovery,
 without testing the idle cancel guard or changing the six-layout score.
+
+## Advisory lift verification
+
+The offline shovel probe enables `DUPLEX_LANDMARK=1` and `DUPLEX_LIFT=1`.
+Live launchers still default to the original landmark. The advisory changes
+only the policy's observation. It never accepts or rejects a command,
+controls the gripper, or overrides RoboDojo's score.
+
+[The estimator](adapter/lift.py) uses the first valid head click, its
+original frame, and subsequent calibrated RGB-D observations. It combines
+the visible height shift and reconstructed center rise with equal weights
+when both are available. The margin measures disagreement and fit quality.
+It is heuristic and can understate shared bias.
+
+To report `100mm supported`, the estimate minus margin must reach 100 mm
+for three consecutive ticks. Each tick needs at least two accepted views,
+a center estimate, and relative tilt at most 40 degrees from vertical.
+Yaw is unrestricted. The tilt and persistence cutoffs were chosen after
+inspecting previous failures. Single-view, missing-pose or large-tilt
+estimates are uncertain. If tracking disappears, the policy sees
+`lift unknown; verify 100mm before done` and an age instead of stale height.
+The advisory takes priority over patch XYZ when space is tight. Both arm
+poses and finger positions remain in the 120-character policy status.
+
+To reproduce on Eagle, stage the updated adapter, fixtures, scorer and
+rgbd.sh. Run these commands from the baseline project directory.
+
+```sh
+bash rgbd.sh shovel
+source sim6-env.sh
+# Use the directory printed after RGBD_CAPTURE
+OPENBLAS_NUM_THREADS=1 "$sim6/bin/python" score_lift.py results/rgbd/YOUR_RUN_ID
+"$sim6/bin/python" -m unittest discover
+```
+
+[The scorer](score_lift.py) also accepts numbered validation and extension
+folders as additional arguments. It reruns the landmark on recorded RGB-D,
+binds the click at dispatch, then reads simulator labels for scoring.
+For the shovel it also checks dispatch timing, completed receipts, inline
+estimates and the actual policy input. The recorded script ignores hints.
+
+[Offline results](results/lift-advice.json) cover five previous validation
+captures, two selected extensions and a new Isaac replay of the live shovel
+commands. Across 1,641 post-dispatch ticks, the advisory supported 40 of
+43 ticks at or above 100 mm, with no false confirmations. Both successful
+lifts were supported by the final tick. These are correlated observations
+from familiar cases, not independent trials of autonomous task success.
+
+The shovel replay reproduced 75.48 mm final rise. At tick 65 it estimated
+83 mm with an 8 mm margin against about 56 mm actual. The last 21 ticks
+had no current measurement. The policy saw an unknown lift and a request
+to verify before finishing. This exposes the uncertainty but cannot establish
+whether Skydive would seek a better view or continue the pickup.

@@ -13,10 +13,12 @@ class Script:
     def __init__(self, rows, hold_ticks=0):
         self.hold_ticks = hold_ticks
         self.rows = rows
+        self.messages = {}
         self.stop_event = Event()
 
-    def submit(self, seq, *args, **kwargs):
+    def submit(self, seq, images=None, status="", **kwargs):
         self.seq = seq
+        self.messages[seq] = status
 
     def poll(self):
         if not self.rows:
@@ -36,6 +38,7 @@ class Script:
 def capture(env, loop_type, root):
     layout = int(env.env_seeds[0])
     index = layout
+    shovel = os.getenv('DUPLEX_SHOVEL') == '1'
     validate = os.getenv('DUPLEX_VALIDATE') == '1'
     tracker = SurfaceTrack
     if validate:
@@ -43,7 +46,7 @@ def capture(env, loop_type, root):
         tracker = EqualFusionTrack
     variants = os.getenv('DUPLEX_VARIANTS')
     heldout = os.getenv('DUPLEX_HELDOUT') == '1'
-    if env.num_envs != 1 or layout not in range(5 if validate else 4 if variants else 6 if heldout else 1):
+    if env.num_envs != 1 or layout not in range(2 if shovel else 5 if validate else 4 if variants else 6 if heldout else 1):
         raise ValueError('unexpected pickup layout')
     if heldout and layout == 0:
         env.success[0] = False
@@ -72,7 +75,7 @@ def capture(env, loop_type, root):
         attempted = False
 
         def execute(self, action):
-            if action.name == 'move_xy' and not self.attempted:
+            if not shovel and action.name == 'move_xy' and not self.attempted:
                 self.attempted = True
                 # Resolve the mark against the original observation, then catch up.
                 def load(tick):
@@ -104,6 +107,10 @@ def capture(env, loop_type, root):
                 arrays[key+'_pose'] = cam.pose
                 arrays[key+'_K'] = [cam.fx, cam.fy, cam.cx, cam.cy]
                 self.views[key] = View(snap.images[key], depth, cam.pose, arrays[key+'_K'])
+            if shovel:
+                self.landmark.observe(snap.seq,snap.images,raw['vision'],cameras_for(snap))
+                if self.landmark.track:
+                    hints[self.steps] = self.landmark.track.evidence.latest
             if self.track and self.steps > self.track.tick:
                 hints[self.steps] = self.track.update(self.steps,self.views)
                 self.surface_hint = hints[self.steps]["hint"]
@@ -114,7 +121,11 @@ def capture(env, loop_type, root):
             return snap
 
     env.step_lim = 1500
-    if heldout or (variants and layout != 0):
+    if shovel:
+        if layout != 1:
+            raise ValueError('expected shovel layout')
+        rows = json.loads((root / 'fixtures/shovel-recovery.json').read_text())
+    elif heldout or (variants and layout != 0):
         trace = json.loads((root / 'fixtures' / f'layout-{layout}.json').read_text())
         rows = [dict(step=t, frame=f, name=n, xy=xy, mm=mm) for t,f,n,xy,mm in trace]
     else:
@@ -138,6 +149,8 @@ def capture(env, loop_type, root):
     reason = loop.run()
     if loop.steps not in truth:
         loop.observe()
+    if shovel:
+        (out / 'messages.json').write_text(json.dumps(loop.policy.messages))
     (out / 'hints.json').write_text(json.dumps(hints))
     (out / 'rotation_wxyz.json').write_text(json.dumps(rotations))
     (out / 'truth.json').write_text(json.dumps(truth))

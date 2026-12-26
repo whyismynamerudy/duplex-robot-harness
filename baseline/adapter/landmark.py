@@ -5,7 +5,12 @@ from .rgbd import SurfaceTrack, View
 
 
 class Landmark:
-    def __init__(self):
+    def __init__(self, lift=False):
+        self.tracker = SurfaceTrack
+        if lift:
+            from .lift import LiftTrack
+            self.tracker = LiftTrack
+        self.lift = lift
         self.frames = deque(maxlen=16)
         self.track = None
         self.click = None
@@ -20,7 +25,7 @@ class Landmark:
         if head is None:
             return
         try:
-            self.track = SurfaceTrack(seq,head,self.click)
+            self.track = self.tracker(seq,head,self.click)
         except ValueError:
             return
         self.events.append(dict(mark=seq,px=list(xy)))
@@ -52,6 +57,9 @@ class Landmark:
         m = self.track
         xyz = ','.join(map(str,np.rint(m.center*1000).astype(int)))
         age = m.tick-m.last_seen
+        if self.lift:
+            position = f'lost {age}t' if age else f'xyz {xyz}'
+            return f'memory: {m.evidence.hint()} | {position}'
         if age:
             return f'memory: lost {age} ticks; last xyz mm {xyz}'
         moved = np.linalg.norm(m.center-m.origin)>.015
