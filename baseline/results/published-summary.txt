@@ -1,0 +1,5 @@
+Times in ms (P50/P90), height in mm
+Skydive-JSON  passed 2/6  final lift min/median 87.81/98.47  speed 0.9964x  decision 688.0/965.0 (n=133)  frame to execution 1271.6/1488.0 (n=124)
+Skydive-buttons  passed 1/6  final lift min/median -28.25/97.55  speed 0.9995x  decision 671.5/1047.0 (n=140)  frame to execution 1199.5/1582.2 (n=127)
+DeepSeek-JSON  passed 0/6  final lift min/median -21.87/0.00  speed 0.9981x  decision 1015.0/1457.8 (n=178)  frame to execution 1357.2/1797.0 (n=162)
+DeepSeek-buttons  passed 0/6  final lift min/median 0.00/0.00  speed 0.9993x  decision 882.5/1198.5 (n=224)  frame to execution 1203.9/1516.4 (n=163)

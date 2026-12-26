@@ -1,0 +1,70 @@
+# RoboParty direct JSON baseline reconstruction
+
+This research setup uses a Mac for the policy and a Linux GPU host (called Eagle below) for simulated motion. The benchmark runs independently of the browser demo. Live modes require authorized access to an undocumented external service, transmit simulation data and use account quota. No credentials belong in this repository.
+
+## Host configuration
+
+- On the Mac, set `DUPLEX_HOST` to your SSH destination or put it on one line in the ignored file `.local/ssh-host` inside this directory.
+- On Linux, stage the contents of this directory under `~/projects/duplex-robot-harness`. Create logs, tmp and results directories. Stage the upstream checkouts at the revisions below and link adapter as dojo/XPolicyLab/policy/RUARepro. The environment snapshot and simulator patch document the tested setup. This is not a standalone Isaac Sim installer.
+- In the Linux project's ignored `.local/sim-env.sh`, export `DUPLEX_SIM_ROOT` pointing to the parent of the Isaac Sim Python environment (`env`) and Isaac Lab checkout (`lab`). Review the [NVIDIA license](https://docs.omniverse.nvidia.com/platform/latest/common/NVIDIA_Omniverse_License_Agreement.html) and only export `OMNI_KIT_ACCEPT_EULA=YES` there if you have accepted it.
+- Run `bash mac-setup.sh` from this directory on Apple silicon. Test the bridge offline with `PYTHONPATH=.mac/rua .mac/.venv/bin/python -m unittest test_mac_link`. The source frame must still be fresh on the first motion tick. After that, the Mac checks lease validity on each tick using current observations, action timeout and stop signals.
+
+
+## Provenance
+
+- [RoboParty](https://github.com/Roboparty/skydive-RUA) supplies the unchanged Python policy, direct action profile, media worker and [published episode records](https://github.com/Roboparty/skydive-RUA/tree/main/docs/robodojo). The original executor was not included. Published summary numbers in this folder are recomputed from those records only.
+- [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo) supplies general_pickup and XPolicyLab. [HexaFuture](https://github.com/HexaFuture/SkyRUA) supplies ARX X5 kinematics, projection and motion primitives for our replacement executor. See results/revisions.txt for pins. The direct loop does not use HexaFuture's web coding interface.
+- [Asset revision](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/Assets) contains 15,018 files totalling 41,312,024,836 bytes. The six layouts and a subset of 211 files totalling 1,646,284,749 bytes including those layouts were staged on Eagle. File sizes and layout matches passed. The first layout rendered successfully with all three cameras. See results/layouts.sha256.
+
+## Checks on Eagle
+
+From the working directory run `source activate.sh`, then `rua doctor`, `python adapter/check.py`, and `bash server-check.sh`. The fixture sends three synthetic camera images through the original direct JSON policy using scripted left, open and done decisions. It checks receipts and the joint command interface. The separate upstream MuJoCo test uses a local colour policy to press two pads. Neither measures Skydive pickup performance.
+
+## Existing simulator route on Eagle
+
+The default launcher targets the existing Isaac Sim 6.0 Python 3.12 environment. Run `bash baseline.sh --preflight` from the Eagle project. This checks the interpreter, adapter imports and six layouts without starting Kit. The original 5.1 dependency check remains available via `DUPLEX_SIM=5.1`.
+
+The isolated dojo6 tree comes from the pinned RoboDojo archive with sim6.patch applied and symlinks to the project's Assets and XPolicyLab. The patch adapts PhysX configuration, Warp tensor access, quaternion ordering and joint targets. It defers cuRobo import and disables the optional planner for joint-target execution. Both conditions must use the same simulator build, configuration and joint executor. This comparison differs from the published Isaac Sim 5.1 setup. The second live trial exercised grasping and passed RoboDojo scoring on layout 0.
+
+Kit uses kit-runtime as its portable root. Initial startup attempts wrote automatic Kit cache and log files in the shared installation before that isolation was enabled. The project supplies isaacsim-test 6.0.0.0 in sim6-test, Python dependencies in sim6-packages and a bin/ffmpeg link to the imageio-ffmpeg binary. Source paths are in sim6-env.sh.
+
+## Offline simulation check
+
+From the Eagle project, run `bash launch-check.sh` and monitor `tail -f logs/scene.log` in a separate shell. The duplex-scene tmux job disables live access, checks the three 640 × 480 RGB frames and sends four holds. A scripted callback selects the left arm, requests a 10 mm rise, then ends the episode. Verify SCENE_CHECK_PASS for each layout and inspect OFFLINE_MOTION for measured displacement in mm. The endpoint comes from arm joint feedback and forward kinematics. Frames and policy traces are under results/scene-check/<layout>/. The check ends deliberately without picking up an object. Ignore RoboDojo’s failed pickup counters for these checks.
+
+On 2026-12-26 all six layouts passed the scripted check on Isaac Sim 6.0.0.0. The measured rise was 9.92–9.95 mm. Run `python3 verify-scene.py evidence/scene-check.txt` on this snapshot to verify the extracted [run log](evidence/scene-check.txt). The full Eagle log is logs/scene-111604.log. Each layout logged a PhysX kinematic-body stage ID error and a USD stage open/close error. The simulator continued and finished. Contact, grasping and reward accuracy remain unverified.
+
+## Split Mac and Eagle run
+
+On Dec 26 the Mac opened one live Skydive session using its local login. Eagle replayed the three layout 0 views over SSH. Skydive selected the requested left arm and Eagle acknowledged it with motion disabled. This checks command delivery only. It cannot establish visual understanding or pickup performance.
+
+The pinned RoboParty client reports Linux on every non-Windows host. The service rejected Linux. On Apple silicon, `bash mac-setup.sh` builds the native Go worker, installs Python dependencies and patches the project-local copy to identify Darwin as macOS. It requires ffmpeg with libx264, uv, Python 3.10+ and SSH access to the staged Eagle checkout. The Mac holds the only credentials used for this route. The reverse SSH forward connects two private Unix sockets. Eagle sends JPEG views, arm status, task and feedback. Mac runs the direct policy and returns commands. Eagle verifies the motion lease each tick. Network round trips add latency and the policy capture timestamp excludes transit. For comparisons, use Eagle's frame-to-execution measurement and the same transport in both conditions. No spatial memory is enabled for the baseline.
+
+From this directory on the Mac, invoke `.mac/.venv/bin/python mac-client.py MODE` with one of the following modes.
+
+- `offline-check` replays saved images and returns a scripted arm selection.
+- `sim-check` runs layout 0 on Eagle with a scripted 10 mm rise. See Eagle’s logs/mac-scene.log.
+- `live-check` uses account quota for a stationary one-command replay.
+- `live-pickup` uses account quota for a single simulated pickup attempt. Review logs/mac-pickup.log and results/live/<run_id>/episode.json on Eagle. Mac journals are in .mac/runs/<run_id>/. Live modes send simulated views and task information to the external service.
+
+The adapter sets the reported 1,500-step budget instead of the current 200-step default. It submits three RGB images every four controller steps, limits XY travel to 120 mm and uses the original JSON action vocabulary. It keeps moving or holding during decisions. Official reward checks stay with RoboDojo. Target displacement is read separately for reporting. The full Isaac Sim path, camera calibration, timing, prompt, prediction behavior and launch script still require live validation. This is a reconstruction. Use this same executor for both arms of the comparison.
+
+## First autonomous pickup, 2026-12-26
+
+Layout 0, seed 0, mint green scissors, spatial memory off. RoboDojo [scored a failure](evidence/pickup-001/_result.json). Final lift was effectively zero against a 100 mm goal. In 15.14 wall seconds the simulator advanced 70 steps including 45 holds. The right arm moved over the table and descended. There was no gripper-close command.
+
+The local policy journal shows ticket 11 expired under the 1.8 s source-frame age limit. The client requested a reconnect and the single-session setting stopped it. Keep this failure in the record. The second attempt below restores the default reconnect limit. The 25 fps recordings show simulator time, faster than wall time.
+
+Eagle artifacts are under `~/projects/duplex-robot-harness/results/live/55e66a9e33a74dae8711f10a66bdf3d6` and `dojo6/eval_result/RoboDojo/general_pickup/RUARepro/arx_x5/0_baseline/baseline_20261226T174748Z_16771` within the same project.
+
+## Second autonomous pickup, 2026-12-26
+
+Same layout, seed, direct policy and 1.8 s observation age limit. Spatial memory remained off. The live-pickup launcher now inherits RoboParty’s default of two reconnects. Diagnostic checks keep retries disabled. One source timeout at 17.25 s triggered a successful reconnect at 17.76 s. The episode continued and [RoboDojo scored a pass](evidence/pickup-002/_result.json) at 100.845 mm final lift in 79.76 wall seconds. The [episode record](evidence/pickup-002/episode.json) contains 371 steps, 226 holds and 49 dispatched actions. Of these, 30 completed, 18 were cancelled and the simulator ended during the final lift before its receipt. The three 25 fps replays run for 15.6 s in simulator time. This is one successful retry on the same layout, insufficient to establish a success rate across layouts.
+
+Eagle run directories within the project are `results/live/3594af58db3b4547be350b2d3a79e947` and `dojo6/eval_result/RoboDojo/general_pickup/RUARepro/arx_x5/0_baseline/baseline_20261226T174935Z_18236`.
+
+## Six-layout baseline, Dec 26, 2026
+
+[Full report](evidence/six-001/README.md) · [Results CSV](evidence/six-001/episodes.csv) · [Official scores](evidence/six-001/_result.json)
+
+Run `.mac/.venv/bin/python mac-client.py live-six` from this directory for six live episodes using account quota. The Mac must remain connected. Eagle needs batch-eagle.sh in the staged project alongside baseline.sh. Monitor the printed log path or the duplex-six tmux session. Each episode starts a fresh Mac policy. To recompute the recorded numbers offline, run `python3 summarize-six.py evidence/six-001`.

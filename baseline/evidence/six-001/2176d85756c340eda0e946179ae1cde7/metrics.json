@@ -1,0 +1,122 @@
+[
+  {
+    "event": "reset",
+    "t": 0.000543,
+    "goal": "Pick up the lavender plastic shovel by 10 cm.",
+    "profile": {
+      "max_age": 1.8,
+      "max_reconnects": 2
+    }
+  },
+  {
+    "event": "connected",
+    "t": 0.527306
+  },
+  {
+    "event": "decision",
+    "t": 1.430087,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-1",
+    "delay_ms": 459.21
+  },
+  {
+    "event": "decision",
+    "t": 2.941512,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-2",
+    "delay_ms": 459.54
+  },
+  {
+    "event": "decision",
+    "t": 5.215995,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-3",
+    "delay_ms": 320.6
+  },
+  {
+    "event": "decision",
+    "t": 7.436377,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-4",
+    "delay_ms": 277.28
+  },
+  {
+    "event": "decision",
+    "t": 8.010431,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-5",
+    "delay_ms": 384.59
+  },
+  {
+    "event": "decision",
+    "t": 8.890628,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-6",
+    "delay_ms": 350.21
+  },
+  {
+    "event": "decision",
+    "t": 10.256887,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-7",
+    "delay_ms": 469.97
+  },
+  {
+    "event": "decision",
+    "t": 11.192096,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-8",
+    "delay_ms": 686.22
+  },
+  {
+    "event": "decision",
+    "t": 12.013438,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-9",
+    "delay_ms": 542.56
+  },
+  {
+    "event": "decision",
+    "t": 12.821643,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-10",
+    "delay_ms": 579.17
+  },
+  {
+    "event": "decision",
+    "t": 14.288873,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-12",
+    "delay_ms": 616.81
+  },
+  {
+    "event": "decision",
+    "t": 16.619961,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-13",
+    "delay_ms": 501.81
+  },
+  {
+    "event": "decision",
+    "t": 17.459286,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-14",
+    "delay_ms": 485.57
+  },
+  {
+    "event": "decision",
+    "t": 18.469676,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-15",
+    "delay_ms": 615.12
+  },
+  {
+    "event": "decision",
+    "t": 19.137564,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-16",
+    "delay_ms": 447.95
+  },
+  {
+    "event": "decision",
+    "t": 20.403098,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-17",
+    "delay_ms": 872.83
+  },
+  {
+    "event": "decision",
+    "t": 21.976572,
+    "id": "2176d85756c340eda0e946179ae1cde7-1-19",
+    "delay_ms": 507.91
+  },
+  {
+    "event": "shutdown",
+    "t": 22.005594,
+    "actions": 17
+  }
+]

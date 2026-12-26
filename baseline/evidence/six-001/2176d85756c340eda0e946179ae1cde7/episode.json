@@ -1,0 +1,121 @@
+{
+  "layout": 1,
+  "seed": 0,
+  "end": "done",
+  "steps": 105,
+  "holds": 62,
+  "wall_s": 21.993045641109347,
+  "passed": false,
+  "final_lift_mm": 68.14336776733398,
+  "actions": [
+    {
+      "action": "right",
+      "frame": 4,
+      "step": 8,
+      "status": "completed"
+    },
+    {
+      "action": "vertical",
+      "frame": 12,
+      "step": 16,
+      "frame_to_execution_ms": 900.6379020866007,
+      "status": "cancelled"
+    },
+    {
+      "action": "vertical",
+      "frame": 24,
+      "step": 27,
+      "frame_to_execution_ms": 584.0806160122156,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 36,
+      "step": 39,
+      "frame_to_execution_ms": 658.8035321328789,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 36,
+      "step": 43,
+      "frame_to_execution_ms": 1578.5954529419541,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 48,
+      "step": 52,
+      "frame_to_execution_ms": 924.5500499382615,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 52,
+      "step": 56,
+      "frame_to_execution_ms": 1205.3286000154912,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 56,
+      "step": 59,
+      "frame_to_execution_ms": 969.2784219514579,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 56,
+      "step": 63,
+      "status": "cancelled"
+    },
+    {
+      "action": "close",
+      "frame": 64,
+      "step": 69,
+      "frame_to_execution_ms": 964.9881960358471,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 76,
+      "step": 80,
+      "frame_to_execution_ms": 944.3090329878032,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 80,
+      "step": 84,
+      "frame_to_execution_ms": 939.0254190657288,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 84,
+      "step": 88,
+      "frame_to_execution_ms": 922.1408988814801,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 88,
+      "step": 92,
+      "frame_to_execution_ms": 884.4692099373788,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 92,
+      "step": 98,
+      "frame_to_execution_ms": 1264.4875969272107,
+      "status": "completed"
+    },
+    {
+      "action": "done",
+      "frame": 100,
+      "step": 105,
+      "status": "completed"
+    }
+  ]
+}

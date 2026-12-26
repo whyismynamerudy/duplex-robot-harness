@@ -1,0 +1,214 @@
+--- a/env/environment/base_env.py
++++ b/env/environment/base_env.py
+@@ -7,7 +7,7 @@
+ from isaaclab_tasks.utils import parse_env_cfg  # this need dynamic import
+ from isaacsim.core.utils.stage import get_current_stage
+ from omegaconf import DictConfig, OmegaConf
+-from omni.physx import acquire_physx_interface
++from omni.physx import get_physx_interface as acquire_physx_interface
+ 
+ from env.environment.isaac.isaac_rl_env import IsaacRLEnv
+ from env.seeding import seed_everywhere
+@@ -179,7 +179,7 @@
+         )
+ 
+         _apply_render_settings(self.sim_cfg.sim.render, render_config, frequency_settings)
+-        _apply_physx_settings(self.sim_cfg.sim.physx, physx_config)
++        _apply_physx_settings(self.sim_cfg.sim.physics, physx_config)
+ 
+     def sim_step(self, render: bool = True):
+         """
+@@ -197,7 +197,7 @@
+         self.physics_interface.overwrite_gpu_setting(1)
+ 
+         # expose physics context
+-        self.physics_context = sim.sim.get_physics_context()
++        self.physics_context = sim.sim.physics_manager
+ 
+     def close(self):
+         # IsaacLab's backend owns the timeline STOP subscription.  Closing the
+--- a/env/environment/isaac/isaac_rl_env.py
++++ b/env/environment/isaac/isaac_rl_env.py
+@@ -2,7 +2,8 @@
+ 
+ from isaaclab.envs import DirectRLEnvCfg
+ from isaaclab.scene import InteractiveSceneCfg
+-from isaaclab.sim import PhysxCfg, SimulationCfg
++from isaaclab.sim import SimulationCfg
++from isaaclab_physx.physics.physx_manager_cfg import PhysxCfg
+ from isaaclab.utils import configclass
+ 
+ from env.environment.isaac.direct_rl_env import CustomDirectRLEnv
+@@ -23,7 +24,7 @@
+     sim: SimulationCfg = SimulationCfg(
+         device="cuda:0",
+         gravity=(0.0, 0.0, -9.81),
+-        physx=PhysxCfg(),
++        physics=PhysxCfg(),
+     )
+ 
+ 
+--- a/env/environment/isaac/direct_rl_env.py
++++ b/env/environment/isaac/direct_rl_env.py
+@@ -7,7 +7,7 @@
+     post_physics_step_callback: Callable[[], None] | None = None
+ 
+     def sim_step(self, render: bool = True):
+-        is_rendering = self.sim.has_gui() or self.sim.has_rtx_sensors()
++        is_rendering = self.sim.has_gui or self.sim.has_offscreen_render
+ 
+         for _ in range(self.cfg.decimation):
+             self._sim_step_counter += 1
+--- a/env/robot_manager/robot_manager.py
++++ b/env/robot_manager/robot_manager.py
+@@ -12,7 +12,7 @@
+ 
+ from env.environment.isaac.isaac_rl_env import IsaacRLEnv
+ from env.global_configs import ENV_REGEX_NAMESPACE
+-from env.planner_manager.curobo_planner import CuroboPlanner
++
+ from env.robot_manager.control_manager import ControlManager, MetaControl
+ from utils.ensure_usd_path import ensure_usd_path
+ 
+@@ -91,8 +91,8 @@
+             if robot.robot_type == "arm":
+                 target_joints = key.data.default_joint_pos.clone()
+                 target_vel = key.data.default_joint_vel.clone()
+-                key.set_joint_position_target(target_joints)
+-                key.set_joint_velocity_target(target_vel)
++                key.set_joint_position_target_index(target=target_joints)
++                key.set_joint_velocity_target_index(target=target_vel)
+ 
+     def set_robot_init_state(self, env_idx_list=None):
+         if env_idx_list is None:
+@@ -145,7 +145,7 @@
+         key = self.robot_key[self.robot_list.index(robot)]
+         entity_link = key.body_names
+         env_origin_pos = deepcopy(self.scene.env_origins)
+-        link_pose = key.data.body_link_pose_w.clone()
++        link_pose = key.data.body_link_pose_w.torch[..., [0,1,2,6,3,4,5]].clone()
+ 
+         if link_name not in entity_link:
+             raise ValueError(f"Link name {link_name} not found in robot {robot.robot_name}")
+@@ -396,10 +396,9 @@
+                     )
+ 
+                 env_ids = torch.tensor(plan_lst, dtype=torch.int32, device=arm_velocity.device)
+-                arm.set_joint_position_target(arm_position, joint_ids=robot.arm_joint_indices, env_ids=env_ids)  # arm
+-                arm.set_joint_velocity_target(arm_velocity, joint_ids=robot.arm_joint_indices, env_ids=env_ids)  # arm
+-                arm.set_joint_position_target(
+-                    gripper_position,
++                arm.set_joint_position_target_index(target=arm_position, joint_ids=robot.arm_joint_indices, env_ids=env_ids)  # arm
++                arm.set_joint_velocity_target_index(target=arm_velocity, joint_ids=robot.arm_joint_indices, env_ids=env_ids)  # arm
++                arm.set_joint_position_target_index(target=gripper_position,
+                     joint_ids=robot.gripper_joint_indices,
+                     env_ids=env_ids,
+                 )  # gripper
+@@ -537,6 +536,7 @@
+         return scene_cfg
+ 
+     def _setup_planner(self, robot):
++        from env.planner_manager.curobo_planner import CuroboPlanner
+         if robot.robot_type == "arm":
+             root_pose = deepcopy(robot.entity_origin_pose)
+             self.planner[robot.robot_name] = CuroboPlanner(
+@@ -624,7 +624,7 @@
+             prim_path=f"{ENV_REGEX_NAMESPACE}/robot{idx}",
+             init_state=ArticulationCfg.InitialStateCfg(
+                 pos=base_pose[:3],
+-                rot=base_pose[-4:],
++                rot=(*base_pose[-3:],base_pose[-4]),
+                 joint_pos=scene_cfg.init_state.joint_pos,
+             ),
+         )
+--- a/env_cfg/robot/dual_x5.yml
++++ b/env_cfg/robot/dual_x5.yml
+@@ -2,6 +2,7 @@
+   - {
+     robot_type: arm,
+     robot_name: x5,
++    need_planner: False,
+     coupled: False,
+     default_root_pos: [-0.3, -0.45, 0.765],
+     default_root_rot: [0.707, 0, 0, 0.707],
+@@ -10,6 +11,7 @@
+   - {
+     robot_type: arm,
+     robot_name: x5,
++    need_planner: False,
+     coupled: False,
+     default_root_pos: [0.3, -0.45, 0.765],
+     default_root_rot: [0.707, 0, 0, 0.707],
+--- a/env/scene_manager/objects/rigid.py
++++ b/env/scene_manager/objects/rigid.py
+@@ -1,7 +1,7 @@
+ import random
+ 
+ from isaacsim.core.prims import SingleGeometryPrim, SingleRigidPrim
+-from isaacsim.core.simulation_manager import SimulationManager
++from legacy_view import manager as SimulationManager
+ from isaacsim.core.utils.prims import get_prim_at_path, is_prim_path_valid
+ from isaacsim.core.utils.stage import add_reference_to_stage
+ from isaacsim.core.utils.string import find_unique_string_name
+--- a/src/eval_client/main.py
++++ b/src/eval_client/main.py
+@@ -3,6 +3,12 @@
+ import os
+ from pathlib import Path
+ 
++import warp
++import warp._src.context
++import warp.types, warp._src.types
++for key in ("array","np_dtype_to_warp_type","type_size_in_bytes","warp_type_to_np_dtype"):
++    if not hasattr(warp.types,key): setattr(warp.types,key,getattr(warp._src.types,key))
++if not hasattr(warp,"context"): warp.context=warp._src.context
+ from isaaclab.app import AppLauncher
+ 
+ from src.eval_client.path_utils import make_run_id, safe_path_component
+@@ -135,6 +141,11 @@
+ # launch omniverse app
+ app_launcher = AppLauncher(args_cli)
+ simulation_app = app_launcher.app
++from isaaclab_physx.physics.physx_manager import PhysxManager
++import omni.physics.core
++PhysxManager._physics_sim_interface=omni.physics.core.get_physics_simulation_interface()
++if not hasattr(PhysxManager, "_get_backend_utils"):
++    PhysxManager._get_backend_utils=classmethod(lambda cls: importlib.import_module("isaacsim.core.utils."+cls.get_backend()))
+ 
+ from omegaconf import OmegaConf
+ 
+--- a/scripts/eval_policy.sh
++++ b/scripts/eval_policy.sh
+@@ -126,7 +126,7 @@
+   "isaacsim.sensors.camera"
+ )
+ 
+-KIT_ARGS=""
++KIT_ARGS="--portable-root $root_dir/../kit-runtime --ext-folder $root_dir/../sim6-test/isaacsim/exts --/log/file=$root_dir/../logs/kit.log --/app/extensions/registryEnabled=false"
+ for ext in "${KIT_ENABLE_EXTS[@]}"; do
+   KIT_ARGS+=" --enable ${ext}"
+ done
+--- /dev/null
++++ b/legacy_view.py
+@@ -0,0 +1,21 @@
++"""Give Kit's legacy CPU RigidPrim the NumPy view it expects, leaving Lab on Warp."""
++import omni.physics.tensors
++import omni.usd
++from isaaclab_physx.physics.physx_manager import PhysxManager
++from isaacsim.core.prims.impl import rigid_prim
++
++class LegacyView:
++    previous = None
++    def __getattr__(self, key):
++        return getattr(PhysxManager,key)
++    def get_physics_sim_view(self):
++        current=PhysxManager.get_physics_sim_view()
++        if current is None:return None
++        if current is not self.previous:
++            self.view=omni.physics.tensors.create_simulation_view(PhysxManager.get_backend(),stage_id=omni.usd.get_context().get_stage_id())
++            self.view.set_subspace_roots("/")
++            self.previous=current
++        return self.view
++
++manager=LegacyView()
++rigid_prim.SimulationManager=manager

@@ -1,0 +1,177 @@
+"""Single-environment reconstruction of RoboParty's general_pickup loop.
+Only observations and executor status go to the policy. No spatial memory.
+"""
+import json, os, time
+from pathlib import Path
+import numpy as np
+from rua import Policy, Skydive
+from rua.serve import parsed_profile
+from skyrua.state import parse_obs
+from skyrua.motion.driver import Driver, MotionError, display_angles
+from skyrua.vision.cameras import cameras_for
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILE = parsed_profile(json.loads((ROOT/'rua/examples/direct.json').read_text()))
+
+class End(Exception): pass
+class Revoked(Exception): pass
+
+class Loop:
+    def __init__(self,env,policy):
+        self.env, self.policy = env, policy
+        self.arm = self.current = None
+        self.steps = self.holds = 0
+        self.times = {}
+        self.actions = []
+        self.driver = Driver(self,self.observe())
+
+    def observe(self):
+        return parse_obs(self.env.get_obs(),self.steps,self.steps)
+
+    def publish(self,s):
+        stamp = time.monotonic()
+        self.times[s.seq] = stamp
+        status = [f"selected: {self.arm}"]
+        for key,arm in s.arms.items():
+            p = self.driver.grasp_pose(key)[:3,3]
+            status.append(f"{key} xyz mm {np.rint(1000*p).astype(int).tolist()} grip {arm.gripper:.2f}")
+        self.policy.submit(s.seq,dict(head=s.images['head'], left=s.images['left_wrist'],
+            right=s.images['right_wrist'])," | ".join(status),captured=stamp)
+
+    def act(self,joints):
+        if self.current and not self.policy.valid(self.current.id):
+            raise Revoked()
+        if self.current and 'frame_to_execution_ms' not in self.actions[-1]:
+            self.actions[-1]['frame_to_execution_ms']=1000*(time.monotonic()-self.times[self.current.frame])
+        self.env.take_action(joints)
+        self.steps+=1
+        if self.env.is_episode_end() or self.steps>=1500: raise End()
+        s=self.observe()
+        if self.steps%4==0:self.publish(s)
+        return s
+
+    def execute(self,a):
+        name,arm,d=a.name,self.arm,self.driver
+        if name in ('left','right'):
+            self.arm=name
+            return True,'selected '+name
+        if name=='done':return True,'finish requested'
+        if not arm:return False,'select arm first'
+        if name in ('open','close'):
+            result=d.gripper(arm,name)
+            return not result.refused and not result.halt,str(result)
+        pos=d.grasp_pose(arm)
+        dst=pos[:3,3].copy()
+        angles={}
+        if name=='vertical':angles=dict(pitch=90,roll=0)
+        elif name in ('cw','ccw'):
+            yaw=display_angles(pos[:3,:3])[1]
+            angles=dict(yaw=yaw+(15 if name=='ccw' else -15))
+        elif name=='move_z':dst[2]+=a.mm/1000
+        elif name=='move_xy':
+            cam=cameras_for(d.now)['head']
+            if d.now.images['head'].shape[:2]!=(cam.height,cam.width):
+                return False,'head calibration mismatch'
+            origin,ray=cam.ray(a.xy)
+            if abs(ray[2])<1e-6:return False,'invalid projection'
+            t=(dst[2]-origin[2])/ray[2]
+            if t<=0:return False,'behind camera'
+            delta=(origin+t*ray-dst)[:2]
+            dst[:2]+=delta*min(1,.12/max(1e-9,np.linalg.norm(delta)))
+        else:return False,'unsupported'
+        if not angles:self.policy.predict_next(a.id,f'{arm} xyz mm {np.rint(dst*1000).astype(int).tolist()}')
+        result=d.goto(arm,xyz=dst,path='line',**angles)
+        return result.ok,str(result)
+
+    def run(self):
+        self.policy.reset(self.driver.now.instruction)
+        self.publish(self.driver.now)
+        try:
+            while not self.policy.stop_event.is_set():
+                a=self.policy.poll()
+                if not a:
+                    self.holds+=1
+                    self.driver.send()
+                    continue
+                self.current=a
+                self.actions.append(dict(action=a.name,frame=a.frame,step=self.steps))
+                try:
+                    ok,detail=self.execute(a)
+                    status='completed' if ok else 'failed'
+                except Revoked:
+                    status,detail='cancelled','motion lease expired'
+                    self.driver=Driver(self,self.observe())
+                except MotionError as e:
+                    status,detail='failed',str(e)
+                self.current=None
+                self.actions[-1]['status']=status
+                self.policy.feedback(a.id,status,detail,endpoint_ok=status=='completed')
+                if a.name=='done':return 'done'
+            return 'backend stopped'
+        except End:return 'environment ended'
+
+def make_policy(backend, output):
+    if os.getenv('DUPLEX_SOCKET'):
+        from .mac_link import MacPolicy
+        return MacPolicy()
+    return Policy(PROFILE,backend(),output=output,lookahead=backend is Skydive)
+
+def eval_one_episode(TASK_ENV,model_client):
+    if os.getenv('DUPLEX_SCENE_CHECK')=='1':
+        from PIL import Image
+        env=TASK_ENV
+        snap=parse_obs(env.get_obs(),0,0)
+        layout=int(env.env_seeds[0])
+        out=ROOT/'results'/'scene-check'/str(layout)
+        out.mkdir(exist_ok=True,parents=True)
+        assert layout in range(6) and env.num_envs==1
+        for key,image in snap.images.items():
+            print(key,image.shape,image.std(),flush=True)
+            assert image.shape==(480,640,3) and image.std()>1
+            Image.fromarray(image).save(out/(key+'.png'))
+        hold={}
+        for name,arm in snap.arms.items():
+            hold[name+'_arm_joint_state']=arm.joints.tolist()
+            hold[name+'_ee_joint_state']=[arm.gripper]
+        for _ in range(4):env.take_action(hold)
+        assert env.take_action_cnt[0]==4
+        if os.getenv('DUPLEX_MOTION_CHECK')=='1':
+            from rua import VisionCallback
+            commands=iter([{'action':'left'},{'action':'move_z','mm':10},{'action':'done'}])
+            with make_policy(lambda: VisionCallback(lambda *_:next(commands)),out) as policy:
+                loop=Loop(env,policy)
+                origin=loop.driver.grasp_pose('left')[:3,3].copy()
+                reason=loop.run()
+                movement=(loop.driver.grasp_pose('left')[:3,3]-origin)*1000
+                print('OFFLINE_MOTION',layout,reason,movement,loop.actions,flush=True)
+                assert reason=='done' and abs(movement[2]-10)<4
+        print('SCENE_CHECK_PASS',layout,snap.instruction,flush=True)
+        env.success[0]=False
+        env.is_episode_end()
+        return
+    if os.getenv('DUPLEX_LIVE')!='1':raise RuntimeError('Live service is opt-in')
+    env=TASK_ENV
+    if env.num_envs!=1 or env.task_name!='general_pickup':raise ValueError('single general_pickup required')
+    layout=int(env.env_seeds[0])
+    if layout not in range(6) or int(env.eval_seed)!=0:raise ValueError('unexpected layout or seed')
+    env.step_lim=1500
+    parser=env.reward_manager.func_parser
+    lm=parser.layout_manager
+    target=lm.get_instance_name(label='target',env_idx=0)
+    initial=float(parser.pre_state[0][target]['pose'][2])
+    output=ROOT/'results'/'live'
+    if not os.getenv('DUPLEX_SOCKET'):
+        raise RuntimeError('Live Skydive requires the Mac bridge')
+    with make_policy(Skydive,output) as policy:
+        loop=Loop(env,policy)
+        start=time.monotonic()
+        reason=loop.run()
+        elapsed=time.monotonic()-start
+        if not env.is_episode_end():
+            env.success[0]=False
+            env.is_episode_end()
+        final=float(lm.get_instance_pose(inst_name=target,env_idx=0)[0][2])
+        result=dict(layout=layout,seed=0,end=reason,steps=loop.steps,holds=loop.holds,wall_s=elapsed,
+                    passed=bool(env.success[0]),final_lift_mm=1000*(final-initial),actions=loop.actions)
+        (output/policy.run_id).mkdir(parents=True,exist_ok=True)
+        (output/policy.run_id/'episode.json').write_text(json.dumps(result,indent=2))

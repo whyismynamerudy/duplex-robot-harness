@@ -1,0 +1,521 @@
+[
+  {
+    "event": "reset",
+    "t": 0.000377,
+    "goal": "Pick up the mint green alarm clock by 10 cm.",
+    "profile": {
+      "max_age": 1.8,
+      "max_reconnects": 2
+    }
+  },
+  {
+    "event": "connected",
+    "t": 0.589097
+  },
+  {
+    "event": "decision",
+    "t": 1.44766,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-1",
+    "delay_ms": 500.09
+  },
+  {
+    "event": "decision",
+    "t": 2.748643,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-2",
+    "delay_ms": 308.67
+  },
+  {
+    "event": "decision",
+    "t": 5.118369,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-3",
+    "delay_ms": 300.52
+  },
+  {
+    "event": "decision",
+    "t": 6.851242,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-4",
+    "delay_ms": 474.57
+  },
+  {
+    "event": "decision",
+    "t": 7.365488,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-5",
+    "delay_ms": 314.92
+  },
+  {
+    "event": "decision",
+    "t": 8.263078,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-6",
+    "delay_ms": 623.72
+  },
+  {
+    "event": "decision",
+    "t": 9.978822,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-8",
+    "delay_ms": 483.13
+  },
+  {
+    "event": "decision",
+    "t": 11.576587,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-9",
+    "delay_ms": 1355.66
+  },
+  {
+    "event": "decision",
+    "t": 12.981487,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-10",
+    "delay_ms": 309.47
+  },
+  {
+    "event": "decision",
+    "t": 14.579627,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-11",
+    "delay_ms": 468.38
+  },
+  {
+    "event": "decision",
+    "t": 17.185488,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-12",
+    "delay_ms": 776.68
+  },
+  {
+    "event": "decision",
+    "t": 20.168087,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-14",
+    "delay_ms": 1151.49
+  },
+  {
+    "event": "decision",
+    "t": 21.893598,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-16",
+    "delay_ms": 299.39
+  },
+  {
+    "event": "decision",
+    "t": 23.138254,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-17",
+    "delay_ms": 1041.88
+  },
+  {
+    "event": "decision",
+    "t": 24.528232,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-19",
+    "delay_ms": 262.47
+  },
+  {
+    "event": "decision",
+    "t": 25.313189,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-20",
+    "delay_ms": 476.24
+  },
+  {
+    "event": "decision",
+    "t": 27.662012,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-22",
+    "delay_ms": 610.6
+  },
+  {
+    "event": "decision",
+    "t": 28.34558,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-23",
+    "delay_ms": 476.76
+  },
+  {
+    "event": "decision",
+    "t": 29.03109,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-24",
+    "delay_ms": 268.1
+  },
+  {
+    "event": "decision",
+    "t": 31.870737,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-25",
+    "delay_ms": 347.97
+  },
+  {
+    "event": "decision",
+    "t": 34.681074,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-26",
+    "delay_ms": 531.69
+  },
+  {
+    "event": "decision",
+    "t": 35.281819,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-27",
+    "delay_ms": 372.99
+  },
+  {
+    "event": "decision",
+    "t": 36.259344,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-28",
+    "delay_ms": 704.58
+  },
+  {
+    "event": "decision",
+    "t": 37.910545,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-29",
+    "delay_ms": 455.93
+  },
+  {
+    "event": "decision",
+    "t": 40.349536,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-30",
+    "delay_ms": 734.75
+  },
+  {
+    "event": "decision",
+    "t": 41.177256,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-31",
+    "delay_ms": 506.06
+  },
+  {
+    "event": "decision",
+    "t": 41.689798,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-32",
+    "delay_ms": 321.88
+  },
+  {
+    "event": "decision",
+    "t": 42.769643,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-33",
+    "delay_ms": 737.58
+  },
+  {
+    "event": "decision",
+    "t": 45.07424,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-34",
+    "delay_ms": 450.22
+  },
+  {
+    "event": "decision",
+    "t": 45.85277,
+    "id": "51a444e49b654aeb99977bec7c30d636-1-35",
+    "delay_ms": 386.3
+  },
+  {
+    "event": "timeout",
+    "t": 49.418784
+  },
+  {
+    "event": "connected",
+    "t": 50.036771
+  },
+  {
+    "event": "decision",
+    "t": 51.84619,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-39",
+    "delay_ms": 1098.0
+  },
+  {
+    "event": "decision",
+    "t": 53.398745,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-40",
+    "delay_ms": 380.16
+  },
+  {
+    "event": "decision",
+    "t": 54.312381,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-41",
+    "delay_ms": 583.84
+  },
+  {
+    "event": "decision",
+    "t": 55.186244,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-42",
+    "delay_ms": 486.46
+  },
+  {
+    "event": "decision",
+    "t": 57.836631,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-43",
+    "delay_ms": 752.31
+  },
+  {
+    "event": "decision",
+    "t": 58.642808,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-44",
+    "delay_ms": 511.91
+  },
+  {
+    "event": "decision",
+    "t": 61.0927,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-45",
+    "delay_ms": 731.89
+  },
+  {
+    "event": "decision",
+    "t": 62.90256,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-47",
+    "delay_ms": 91.09
+  },
+  {
+    "event": "decision",
+    "t": 63.458429,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-48",
+    "delay_ms": 278.41
+  },
+  {
+    "event": "decision",
+    "t": 66.0909,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-49",
+    "delay_ms": 637.64
+  },
+  {
+    "event": "decision",
+    "t": 66.852448,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-50",
+    "delay_ms": 507.91
+  },
+  {
+    "event": "decision",
+    "t": 68.740889,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-51",
+    "delay_ms": 417.67
+  },
+  {
+    "event": "decision",
+    "t": 73.866668,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-53",
+    "delay_ms": 687.32
+  },
+  {
+    "event": "decision",
+    "t": 74.652034,
+    "id": "51a444e49b654aeb99977bec7c30d636-2-54",
+    "delay_ms": 452.3
+  },
+  {
+    "event": "timeout",
+    "t": 77.728617
+  },
+  {
+    "event": "connected",
+    "t": 78.234872
+  },
+  {
+    "event": "decision",
+    "t": 79.764373,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-56",
+    "delay_ms": 835.76
+  },
+  {
+    "event": "decision",
+    "t": 80.655204,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-57",
+    "delay_ms": 609.76
+  },
+  {
+    "event": "decision",
+    "t": 81.262356,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-58",
+    "delay_ms": 378.23
+  },
+  {
+    "event": "decision",
+    "t": 82.544311,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-59",
+    "delay_ms": 262.21
+  },
+  {
+    "event": "decision",
+    "t": 83.061329,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-60",
+    "delay_ms": 291.08
+  },
+  {
+    "event": "decision",
+    "t": 83.760191,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-61",
+    "delay_ms": 463.25
+  },
+  {
+    "event": "decision",
+    "t": 84.810446,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-62",
+    "delay_ms": 608.73
+  },
+  {
+    "event": "decision",
+    "t": 86.306291,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-63",
+    "delay_ms": 359.82
+  },
+  {
+    "event": "decision",
+    "t": 88.836655,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-64",
+    "delay_ms": 625.3
+  },
+  {
+    "event": "decision",
+    "t": 91.62448,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-65",
+    "delay_ms": 836.2
+  },
+  {
+    "event": "decision",
+    "t": 93.942336,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-67",
+    "delay_ms": 679.35
+  },
+  {
+    "event": "decision",
+    "t": 94.493568,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-68",
+    "delay_ms": 332.42
+  },
+  {
+    "event": "decision",
+    "t": 95.416487,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-69",
+    "delay_ms": 670.47
+  },
+  {
+    "event": "decision",
+    "t": 96.253985,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-70",
+    "delay_ms": 532.11
+  },
+  {
+    "event": "decision",
+    "t": 97.938295,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-71",
+    "delay_ms": 624.51
+  },
+  {
+    "event": "decision",
+    "t": 98.439742,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-72",
+    "delay_ms": 296.46
+  },
+  {
+    "event": "decision",
+    "t": 101.462024,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-73",
+    "delay_ms": 1039.92
+  },
+  {
+    "event": "decision",
+    "t": 102.21033,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-74",
+    "delay_ms": 432.81
+  },
+  {
+    "event": "decision",
+    "t": 103.172592,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-75",
+    "delay_ms": 321.45
+  },
+  {
+    "event": "decision",
+    "t": 103.885245,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-76",
+    "delay_ms": 353.74
+  },
+  {
+    "event": "decision",
+    "t": 106.156358,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-77",
+    "delay_ms": 874.84
+  },
+  {
+    "event": "decision",
+    "t": 106.948613,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-78",
+    "delay_ms": 393.51
+  },
+  {
+    "event": "decision",
+    "t": 108.472223,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-79",
+    "delay_ms": 403.8
+  },
+  {
+    "event": "decision",
+    "t": 109.015992,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-80",
+    "delay_ms": 332.73
+  },
+  {
+    "event": "decision",
+    "t": 111.089821,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-81",
+    "delay_ms": 384.68
+  },
+  {
+    "event": "decision",
+    "t": 111.603325,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-82",
+    "delay_ms": 295.14
+  },
+  {
+    "event": "decision",
+    "t": 113.312085,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-83",
+    "delay_ms": 253.18
+  },
+  {
+    "event": "decision",
+    "t": 114.012355,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-84",
+    "delay_ms": 355.66
+  },
+  {
+    "event": "decision",
+    "t": 115.788784,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-85",
+    "delay_ms": 293.17
+  },
+  {
+    "event": "decision",
+    "t": 116.475389,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-86",
+    "delay_ms": 346.04
+  },
+  {
+    "event": "decision",
+    "t": 118.376757,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-87",
+    "delay_ms": 464.77
+  },
+  {
+    "event": "decision",
+    "t": 119.034101,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-88",
+    "delay_ms": 388.41
+  },
+  {
+    "event": "decision",
+    "t": 120.892141,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-89",
+    "delay_ms": 711.82
+  },
+  {
+    "event": "decision",
+    "t": 123.880909,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-91",
+    "delay_ms": 1236.74
+  },
+  {
+    "event": "decision",
+    "t": 125.434699,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-93",
+    "delay_ms": 216.01
+  },
+  {
+    "event": "decision",
+    "t": 129.207258,
+    "id": "51a444e49b654aeb99977bec7c30d636-3-95",
+    "delay_ms": 999.33
+  },
+  {
+    "event": "limit",
+    "t": 130.262006,
+    "why": "action budget"
+  },
+  {
+    "event": "shutdown",
+    "t": 130.266288,
+    "actions": 80
+  }
+]

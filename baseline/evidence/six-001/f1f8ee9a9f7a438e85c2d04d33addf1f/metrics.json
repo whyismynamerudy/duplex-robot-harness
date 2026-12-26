@@ -1,0 +1,498 @@
+[
+  {
+    "event": "reset",
+    "t": 0.000307,
+    "goal": "Pick up the blue race toy car by 10 cm.",
+    "profile": {
+      "max_age": 1.8,
+      "max_reconnects": 2
+    }
+  },
+  {
+    "event": "connected",
+    "t": 0.541332
+  },
+  {
+    "event": "decision",
+    "t": 1.234519,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-1",
+    "delay_ms": 269.49
+  },
+  {
+    "event": "decision",
+    "t": 1.985873,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-2",
+    "delay_ms": 305.06
+  },
+  {
+    "event": "decision",
+    "t": 4.657819,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-3",
+    "delay_ms": 380.93
+  },
+  {
+    "event": "decision",
+    "t": 6.972821,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-4",
+    "delay_ms": 428.12
+  },
+  {
+    "event": "decision",
+    "t": 7.708841,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-5",
+    "delay_ms": 429.36
+  },
+  {
+    "event": "decision",
+    "t": 9.63455,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-6",
+    "delay_ms": 502.24
+  },
+  {
+    "event": "decision",
+    "t": 10.062822,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-7",
+    "delay_ms": 229.83
+  },
+  {
+    "event": "decision",
+    "t": 11.016332,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-8",
+    "delay_ms": 504.71
+  },
+  {
+    "event": "decision",
+    "t": 12.956339,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-10",
+    "delay_ms": 336.79
+  },
+  {
+    "event": "decision",
+    "t": 13.576345,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-11",
+    "delay_ms": 237.18
+  },
+  {
+    "event": "decision",
+    "t": 17.049906,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-12",
+    "delay_ms": 1369.38
+  },
+  {
+    "event": "decision",
+    "t": 18.34613,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-13",
+    "delay_ms": 281.25
+  },
+  {
+    "event": "decision",
+    "t": 20.551213,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-14",
+    "delay_ms": 389.64
+  },
+  {
+    "event": "decision",
+    "t": 21.241026,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-15",
+    "delay_ms": 382.91
+  },
+  {
+    "event": "decision",
+    "t": 21.912137,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-16",
+    "delay_ms": 397.36
+  },
+  {
+    "event": "decision",
+    "t": 23.775818,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-17",
+    "delay_ms": 301.41
+  },
+  {
+    "event": "decision",
+    "t": 25.107976,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-18",
+    "delay_ms": 195.78
+  },
+  {
+    "event": "decision",
+    "t": 25.89832,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-19",
+    "delay_ms": 428.46
+  },
+  {
+    "event": "decision",
+    "t": 26.376363,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-20",
+    "delay_ms": 284.67
+  },
+  {
+    "event": "decision",
+    "t": 28.44431,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-21",
+    "delay_ms": 252.24
+  },
+  {
+    "event": "decision",
+    "t": 30.786147,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-22",
+    "delay_ms": 1216.53
+  },
+  {
+    "event": "decision",
+    "t": 32.46777,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-24",
+    "delay_ms": 462.09
+  },
+  {
+    "event": "decision",
+    "t": 33.214546,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-25",
+    "delay_ms": 497.39
+  },
+  {
+    "event": "decision",
+    "t": 34.211362,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-26",
+    "delay_ms": 580.48
+  },
+  {
+    "event": "decision",
+    "t": 35.018091,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-27",
+    "delay_ms": 512.82
+  },
+  {
+    "event": "decision",
+    "t": 37.296728,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-28",
+    "delay_ms": 286.96
+  },
+  {
+    "event": "decision",
+    "t": 39.03782,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-29",
+    "delay_ms": 442.91
+  },
+  {
+    "event": "decision",
+    "t": 39.568357,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-30",
+    "delay_ms": 316.39
+  },
+  {
+    "event": "decision",
+    "t": 41.301607,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-31",
+    "delay_ms": 884.39
+  },
+  {
+    "event": "decision",
+    "t": 43.429133,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-32",
+    "delay_ms": 770.68
+  },
+  {
+    "event": "decision",
+    "t": 45.480542,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-33",
+    "delay_ms": 486.31
+  },
+  {
+    "event": "decision",
+    "t": 46.644077,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-34",
+    "delay_ms": 187.56
+  },
+  {
+    "event": "decision",
+    "t": 48.349015,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-35",
+    "delay_ms": 277.92
+  },
+  {
+    "event": "decision",
+    "t": 49.899245,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-36",
+    "delay_ms": 193.38
+  },
+  {
+    "event": "decision",
+    "t": 51.83496,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-37",
+    "delay_ms": 545.46
+  },
+  {
+    "event": "decision",
+    "t": 53.988669,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-38",
+    "delay_ms": 449.29
+  },
+  {
+    "event": "decision",
+    "t": 54.482519,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-39",
+    "delay_ms": 250.43
+  },
+  {
+    "event": "decision",
+    "t": 57.142465,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-40",
+    "delay_ms": 278.12
+  },
+  {
+    "event": "decision",
+    "t": 59.084964,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-1-41",
+    "delay_ms": 570.12
+  },
+  {
+    "event": "timeout",
+    "t": 61.622067
+  },
+  {
+    "event": "connected",
+    "t": 62.280065
+  },
+  {
+    "event": "decision",
+    "t": 63.532608,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-2-44",
+    "delay_ms": 542.91
+  },
+  {
+    "event": "decision",
+    "t": 64.020817,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-2-45",
+    "delay_ms": 299.5
+  },
+  {
+    "event": "decision",
+    "t": 64.691667,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-2-46",
+    "delay_ms": 350.69
+  },
+  {
+    "event": "decision",
+    "t": 65.169989,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-2-47",
+    "delay_ms": 252.51
+  },
+  {
+    "event": "decision",
+    "t": 67.475806,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-2-48",
+    "delay_ms": 461.18
+  },
+  {
+    "event": "decision",
+    "t": 68.040908,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-2-49",
+    "delay_ms": 334.16
+  },
+  {
+    "event": "decision",
+    "t": 69.254059,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-2-50",
+    "delay_ms": 361.52
+  },
+  {
+    "event": "decision",
+    "t": 70.619851,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-2-51",
+    "delay_ms": 993.4
+  },
+  {
+    "event": "timeout",
+    "t": 71.913401
+  },
+  {
+    "event": "connected",
+    "t": 72.459385
+  },
+  {
+    "event": "decision",
+    "t": 74.511586,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-53",
+    "delay_ms": 1172.77
+  },
+  {
+    "event": "decision",
+    "t": 76.218292,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-55",
+    "delay_ms": 419.51
+  },
+  {
+    "event": "decision",
+    "t": 76.910599,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-56",
+    "delay_ms": 327.82
+  },
+  {
+    "event": "decision",
+    "t": 78.564285,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-57",
+    "delay_ms": 380.9
+  },
+  {
+    "event": "decision",
+    "t": 79.051746,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-58",
+    "delay_ms": 293.11
+  },
+  {
+    "event": "decision",
+    "t": 81.632658,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-59",
+    "delay_ms": 805.07
+  },
+  {
+    "event": "decision",
+    "t": 82.154117,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-60",
+    "delay_ms": 300.99
+  },
+  {
+    "event": "decision",
+    "t": 84.250612,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-61",
+    "delay_ms": 990.25
+  },
+  {
+    "event": "decision",
+    "t": 84.774847,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-62",
+    "delay_ms": 285.58
+  },
+  {
+    "event": "decision",
+    "t": 87.117672,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-63",
+    "delay_ms": 1514.07
+  },
+  {
+    "event": "decision",
+    "t": 87.989289,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-64",
+    "delay_ms": 565.99
+  },
+  {
+    "event": "decision",
+    "t": 89.611188,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-65",
+    "delay_ms": 407.99
+  },
+  {
+    "event": "decision",
+    "t": 90.260671,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-66",
+    "delay_ms": 343.41
+  },
+  {
+    "event": "decision",
+    "t": 92.953403,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-67",
+    "delay_ms": 1492.54
+  },
+  {
+    "event": "decision",
+    "t": 94.322701,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-69",
+    "delay_ms": 414.5
+  },
+  {
+    "event": "decision",
+    "t": 94.932525,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-70",
+    "delay_ms": 311.23
+  },
+  {
+    "event": "decision",
+    "t": 97.359354,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-71",
+    "delay_ms": 821.47
+  },
+  {
+    "event": "decision",
+    "t": 97.987537,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-72",
+    "delay_ms": 351.6
+  },
+  {
+    "event": "decision",
+    "t": 99.676765,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-73",
+    "delay_ms": 636.83
+  },
+  {
+    "event": "decision",
+    "t": 100.175299,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-74",
+    "delay_ms": 297.36
+  },
+  {
+    "event": "decision",
+    "t": 102.603274,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-75",
+    "delay_ms": 318.15
+  },
+  {
+    "event": "decision",
+    "t": 104.991014,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-76",
+    "delay_ms": 421.12
+  },
+  {
+    "event": "decision",
+    "t": 105.503512,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-77",
+    "delay_ms": 240.15
+  },
+  {
+    "event": "decision",
+    "t": 108.564102,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-78",
+    "delay_ms": 421.44
+  },
+  {
+    "event": "decision",
+    "t": 109.088544,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-79",
+    "delay_ms": 324.96
+  },
+  {
+    "event": "decision",
+    "t": 110.001917,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-80",
+    "delay_ms": 394.45
+  },
+  {
+    "event": "decision",
+    "t": 111.532267,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-81",
+    "delay_ms": 527.58
+  },
+  {
+    "event": "decision",
+    "t": 112.194631,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-82",
+    "delay_ms": 378.34
+  },
+  {
+    "event": "decision",
+    "t": 112.743066,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-83",
+    "delay_ms": 321.0
+  },
+  {
+    "event": "decision",
+    "t": 113.410508,
+    "id": "f1f8ee9a9f7a438e85c2d04d33addf1f-3-84",
+    "delay_ms": 404.58
+  },
+  {
+    "event": "shutdown",
+    "t": 113.820281,
+    "actions": 77
+  }
+]

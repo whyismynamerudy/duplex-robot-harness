@@ -1,0 +1,5 @@
+Isaac Sim 6.0.0.0
+2026-12-26T17:46:48Z [5,474ms] [Error] [omni.physx.tensors.plugin] Failed to get a valid attached USD stage id from PhysX simulation for kinematic bodies
+OFFLINE_MOTION 0 done [-0.07321141  0.1475202   9.9516552 ] [{'action': 'left', 'frame': 0, 'step': 1, 'status': 'completed'}, {'action': 'move_z', 'frame': 4, 'step': 5, 'frame_to_execution_ms': 297.6940090302378, 'status': 'completed'}, {'action': 'done', 'frame': 8, 'step': 10, 'status': 'completed'}]
+SCENE_CHECK_PASS 0 Pick up the mint green scissors by 10 cm.
+2026-12-26T17:47:06Z [23,455ms] [Error] [omni.usd] Stage opening or closing already in progress

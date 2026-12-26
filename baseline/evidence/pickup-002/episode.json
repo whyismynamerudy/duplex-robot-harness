@@ -1,0 +1,352 @@
+{
+  "layout": 0,
+  "seed": 0,
+  "end": "environment ended",
+  "steps": 371,
+  "holds": 226,
+  "wall_s": 79.75622688815929,
+  "passed": true,
+  "final_lift_mm": 100.84545612335205,
+  "actions": [
+    {
+      "action": "right",
+      "frame": 4,
+      "step": 6,
+      "status": "completed"
+    },
+    {
+      "action": "vertical",
+      "frame": 8,
+      "step": 12,
+      "frame_to_execution_ms": 861.3775030244142,
+      "status": "cancelled"
+    },
+    {
+      "action": "vertical",
+      "frame": 20,
+      "step": 23,
+      "frame_to_execution_ms": 649.914087029174,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 32,
+      "step": 36,
+      "frame_to_execution_ms": 980.7020318694413,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 36,
+      "step": 40,
+      "frame_to_execution_ms": 1167.8048470057547,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 40,
+      "step": 43,
+      "frame_to_execution_ms": 884.4792749732733,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 40,
+      "step": 46,
+      "frame_to_execution_ms": 1634.5467269420624,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 52,
+      "step": 56,
+      "frame_to_execution_ms": 883.4381490014493,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 56,
+      "step": 60,
+      "frame_to_execution_ms": 1248.2363521121442,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 60,
+      "step": 64,
+      "frame_to_execution_ms": 1146.9990299083292,
+      "status": "cancelled"
+    },
+    {
+      "action": "close",
+      "frame": 84,
+      "step": 88,
+      "frame_to_execution_ms": 839.6704089827836,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 92,
+      "step": 96,
+      "frame_to_execution_ms": 805.7535109110177,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 96,
+      "step": 100,
+      "frame_to_execution_ms": 931.8639619741589,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 100,
+      "step": 105,
+      "frame_to_execution_ms": 1236.5427410695702,
+      "status": "cancelled"
+    },
+    {
+      "action": "open",
+      "frame": 112,
+      "step": 116,
+      "frame_to_execution_ms": 777.3504569195211,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 124,
+      "step": 128,
+      "frame_to_execution_ms": 1033.0606021452695,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_xy",
+      "frame": 136,
+      "step": 139,
+      "frame_to_execution_ms": 832.7081990428269,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 136,
+      "step": 144,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 148,
+      "step": 152,
+      "frame_to_execution_ms": 889.7565200459212,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 152,
+      "step": 155,
+      "frame_to_execution_ms": 815.117463003844,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 152,
+      "step": 159,
+      "frame_to_execution_ms": 1597.3175240214914,
+      "status": "cancelled"
+    },
+    {
+      "action": "open",
+      "frame": 164,
+      "step": 172,
+      "frame_to_execution_ms": 1498.6508970614523,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_xy",
+      "frame": 176,
+      "step": 182,
+      "frame_to_execution_ms": 1242.3016750253737,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 180,
+      "step": 185,
+      "frame_to_execution_ms": 1085.6464768294245,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 192,
+      "step": 196,
+      "frame_to_execution_ms": 999.3354310281575,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 196,
+      "step": 199,
+      "frame_to_execution_ms": 729.564290959388,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 196,
+      "step": 202,
+      "frame_to_execution_ms": 1545.8483879920095,
+      "status": "cancelled"
+    },
+    {
+      "action": "open",
+      "frame": 208,
+      "step": 212,
+      "frame_to_execution_ms": 917.3492169938982,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_xy",
+      "frame": 220,
+      "step": 225,
+      "frame_to_execution_ms": 1379.721299977973,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_xy",
+      "frame": 232,
+      "step": 236,
+      "frame_to_execution_ms": 1146.0263321641833,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 236,
+      "step": 239,
+      "frame_to_execution_ms": 938.39854397811,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 236,
+      "step": 242,
+      "frame_to_execution_ms": 1633.5827000439167,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_xy",
+      "frame": 248,
+      "step": 252,
+      "frame_to_execution_ms": 962.170346872881,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 252,
+      "step": 260,
+      "frame_to_execution_ms": 1716.0811349749565,
+      "status": "cancelled"
+    },
+    {
+      "action": "close",
+      "frame": 264,
+      "step": 267,
+      "frame_to_execution_ms": 616.2839729804546,
+      "status": "completed"
+    },
+    {
+      "action": "open",
+      "frame": 272,
+      "step": 281,
+      "frame_to_execution_ms": 1808.8761328253895,
+      "status": "cancelled"
+    },
+    {
+      "action": "open",
+      "frame": 284,
+      "step": 288,
+      "frame_to_execution_ms": 1047.6516340859234,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 296,
+      "step": 299,
+      "frame_to_execution_ms": 811.6188109852374,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 296,
+      "step": 301,
+      "frame_to_execution_ms": 1329.4150959700346,
+      "status": "cancelled"
+    },
+    {
+      "action": "close",
+      "frame": 308,
+      "step": 312,
+      "frame_to_execution_ms": 881.6745339427143,
+      "status": "completed"
+    },
+    {
+      "action": "open",
+      "frame": 316,
+      "step": 319,
+      "frame_to_execution_ms": 671.2542809545994,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 328,
+      "step": 332,
+      "frame_to_execution_ms": 1207.0780601352453,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 332,
+      "step": 334,
+      "frame_to_execution_ms": 784.577509155497,
+      "status": "cancelled"
+    },
+    {
+      "action": "close",
+      "frame": 344,
+      "step": 347,
+      "frame_to_execution_ms": 665.1883129961789,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 352,
+      "step": 356,
+      "frame_to_execution_ms": 1032.3997850064188,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 356,
+      "step": 359,
+      "frame_to_execution_ms": 757.7072000131011,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 356,
+      "step": 363,
+      "frame_to_execution_ms": 1611.9262950960547,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 360,
+      "step": 366,
+      "frame_to_execution_ms": 1430.1609878893942,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 364,
+      "step": 370,
+      "frame_to_execution_ms": 1523.4142178669572
+    }
+  ]
+}

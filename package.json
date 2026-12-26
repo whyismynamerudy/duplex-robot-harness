@@ -1,0 +1,17 @@
+{
+  "name": "duplex-robot-harness",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test *.test.mjs",
+    "smoke": "node camera-smoke.mjs && node smoke.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.58.2",
+    "prettier": "3.8.1"
+  }
+}

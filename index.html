@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Duplex · Camera lab</title>
+    <link rel="stylesheet" href="sensor.css" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js",
+          "three/addons/": "/node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <svg class="brand" viewBox="0 0 32 32" fill="#2859ef">
+        <path d="M1 10 16 2l15 8-15 8zM1 16l4-2 11 6 11-6 4 2-15 8zM1 22l4-2 11 6 11-6 4 2-15 8z" />
+      </svg>
+      <strong>Duplex</strong><span class="crumb">/</span><span class="sub">Camera lab</span>
+      <div class="push"></div>
+      <div id="modes">
+        <button class="active" id="spatial">Spatial</button><button id="live">Live only</button>
+      </div>
+      <time id="clock">00:00</time> <button id="reset">Reset</button><button id="stop">Stop</button>
+    </header>
+
+    <main id="lab">
+      <section class="panel view">
+        <div class="bar">
+          <h2><i></i>RGB 01</h2>
+          <span class="muted">Simulated</span>
+          <div class="push"></div>
+          <div id="views" aria-label="Pan camera">
+            <button data-pan="-1.85">← Left</button><button class="active" data-pan="0">Centre</button
+            ><button data-pan="1.85">Right →</button>
+          </div>
+        </div>
+        <div id="feed"><div id="image"></div></div>
+        <div class="telemetry">
+          <span id="phase">Idle</span><span id="holding"></span>
+          <div class="push"></div>
+          <code id="pose"></code>
+        </div>
+      </section>
+      <aside>
+        <section class="panel control">
+          <div class="bar">
+            <h2>Object tracks</h2>
+            <div class="push"></div>
+            <span class="count" id="visible"></span>
+          </div>
+          <div id="tracks"></div>
+          <div class="body">
+            <label>Destination · taught positions</label>
+            <div class="row" id="bins">
+              <button class="active" id="A">Bin A · Back</button><button id="B">Bin B · Front</button>
+            </div>
+            <button id="run">Run transfer</button>
+            <div class="row">
+              <button id="pick">Pick up</button><button id="place">Place</button
+              ><button id="cancel">Cancel</button>
+            </div>
+            <button id="shift">Shift selected cube</button>
+            <div id="hint" role="status"></div>
+          </div>
+        </section>
+        <section class="panel memory">
+          <div class="bar">
+            <h2>Saved places</h2>
+            <span id="count" class="count">0</span>
+          </div>
+          <div class="body">
+            <form>
+              <input maxlength="32" placeholder="Name a location" aria-label="Location name" /><button
+                id="save"
+              >
+                Mark
+              </button>
+            </form>
+            <div id="marks"></div>
+          </div>
+        </section>
+      </aside>
+      <div class="lower">
+        <section class="panel spatialMap">
+          <div class="bar">
+            <h2>Estimated map</h2>
+            <div class="push"></div>
+            <span class="muted">X / Z · m</span>
+          </div>
+          <svg id="map" viewBox="-165 -100 330 200" aria-label="Measured tabletop positions"></svg>
+          <small>Solid · visible &nbsp; ◌ Last seen &nbsp; + Saved</small>
+        </section>
+        <section class="panel changes">
+          <div class="bar">
+            <h2>Changes</h2>
+            <span class="count" id="unread"></span>
+            <div class="push"></div>
+            <button id="ack" class="text">Mark as seen</button
+            ><button id="export" class="text">Export</button>
+          </div>
+          <div id="digest" hidden></div>
+          <div id="events" role="log"></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="sensor.mjs"></script>
+  </body>
+</html>

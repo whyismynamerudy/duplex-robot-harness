@@ -1,0 +1,49 @@
+Isaac Sim 6.0.0.0
+2026-12-26T16:19:40Z [214,727ms] [Error] [omni.physx.tensors.plugin] Failed to get a valid attached USD stage id from PhysX simulation for kinematic bodies
+head (480, 640, 3) 61.391527054208375
+left_wrist (480, 640, 3) 68.02917150385902
+right_wrist (480, 640, 3) 56.201817237193204
+OFFLINE_MOTION 0 done [-0.07330233  0.14781901  9.94709296] [{'action': 'left', 'frame': 4, 'step': 6, 'status': 'completed'}, {'action': 'move_z', 'frame': 8, 'step': 10, 'frame_to_execution_ms': 372.4909999873489, 'status': 'completed'}, {'action': 'done', 'frame': 12, 'step': 14, 'status': 'completed'}]
+SCENE_CHECK_PASS 0 Pick up the mint green scissors by 10 cm.
+Success nums: 0, Fail nums: 1, Unstable nums: 0
+2026-12-26T16:20:45Z [279,431ms] [Error] [omni.usd] Stage opening or closing already in progress
+2026-12-26T16:20:45Z [280,035ms] [Error] [omni.physx.tensors.plugin] Failed to get a valid attached USD stage id from PhysX simulation for kinematic bodies
+head (480, 640, 3) 61.887333220477615
+left_wrist (480, 640, 3) 56.37399770275275
+right_wrist (480, 640, 3) 73.81607868326567
+OFFLINE_MOTION 1 done [-0.07330233  0.14781901  9.94709296] [{'action': 'left', 'frame': 4, 'step': 6, 'status': 'completed'}, {'action': 'move_z', 'frame': 8, 'step': 10, 'frame_to_execution_ms': 311.21101998724043, 'status': 'completed'}, {'action': 'done', 'frame': 12, 'step': 14, 'status': 'completed'}]
+SCENE_CHECK_PASS 1 Pick up the lavender plastic shovel by 10 cm.
+Success nums: 0, Fail nums: 2, Unstable nums: 0
+2026-12-26T16:21:19Z [313,598ms] [Error] [omni.usd] Stage opening or closing already in progress
+2026-12-26T16:21:19Z [314,174ms] [Error] [omni.physx.tensors.plugin] Failed to get a valid attached USD stage id from PhysX simulation for kinematic bodies
+head (480, 640, 3) 63.760521803665824
+left_wrist (480, 640, 3) 66.83037776687424
+right_wrist (480, 640, 3) 69.72774284584088
+OFFLINE_MOTION 2 done [-0.07330233  0.14781901  9.94709296] [{'action': 'left', 'frame': 0, 'step': 2, 'status': 'completed'}, {'action': 'move_z', 'frame': 4, 'step': 6, 'frame_to_execution_ms': 306.9427290465683, 'status': 'completed'}, {'action': 'done', 'frame': 8, 'step': 10, 'status': 'completed'}]
+SCENE_CHECK_PASS 2 Pick up the conch shell by 10 cm.
+Success nums: 0, Fail nums: 3, Unstable nums: 0
+2026-12-26T16:21:54Z [349,232ms] [Error] [omni.usd] Stage opening or closing already in progress
+2026-12-26T16:21:55Z [349,809ms] [Error] [omni.physx.tensors.plugin] Failed to get a valid attached USD stage id from PhysX simulation for kinematic bodies
+head (480, 640, 3) 61.59583454083135
+left_wrist (480, 640, 3) 55.400562814401106
+right_wrist (480, 640, 3) 63.227504119233124
+OFFLINE_MOTION 3 done [-0.07316939  0.14913412  9.91920115] [{'action': 'left', 'frame': 4, 'step': 6, 'status': 'completed'}, {'action': 'move_z', 'frame': 8, 'step': 10, 'frame_to_execution_ms': 309.2035870067775, 'status': 'completed'}, {'action': 'done', 'frame': 12, 'step': 13, 'status': 'completed'}]
+SCENE_CHECK_PASS 3 Pick up the white toy car by 10 cm.
+Success nums: 0, Fail nums: 4, Unstable nums: 0
+2026-12-26T16:22:28Z [382,995ms] [Error] [omni.usd] Stage opening or closing already in progress
+2026-12-26T16:22:29Z [383,525ms] [Error] [omni.physx.tensors.plugin] Failed to get a valid attached USD stage id from PhysX simulation for kinematic bodies
+head (480, 640, 3) 61.189008838598944
+left_wrist (480, 640, 3) 63.88659024564269
+right_wrist (480, 640, 3) 57.78678627760394
+OFFLINE_MOTION 4 done [-0.07330233  0.14781901  9.94709296] [{'action': 'left', 'frame': 4, 'step': 6, 'status': 'completed'}, {'action': 'move_z', 'frame': 8, 'step': 10, 'frame_to_execution_ms': 289.29428313858807, 'status': 'completed'}, {'action': 'done', 'frame': 12, 'step': 14, 'status': 'completed'}]
+SCENE_CHECK_PASS 4 Pick up the blue race toy car by 10 cm.
+Success nums: 0, Fail nums: 5, Unstable nums: 0
+2026-12-26T16:23:04Z [418,573ms] [Error] [omni.usd] Stage opening or closing already in progress
+2026-12-26T16:23:04Z [419,022ms] [Error] [omni.physx.tensors.plugin] Failed to get a valid attached USD stage id from PhysX simulation for kinematic bodies
+head (480, 640, 3) 62.32506247424547
+left_wrist (480, 640, 3) 62.71656293674048
+right_wrist (480, 640, 3) 68.83380808799862
+OFFLINE_MOTION 5 done [-0.07330233  0.14781901  9.94709296] [{'action': 'left', 'frame': 4, 'step': 6, 'status': 'completed'}, {'action': 'move_z', 'frame': 8, 'step': 10, 'frame_to_execution_ms': 317.97938398085535, 'status': 'completed'}, {'action': 'done', 'frame': 12, 'step': 14, 'status': 'completed'}]
+SCENE_CHECK_PASS 5 Pick up the mint green alarm clock by 10 cm.
+Success nums: 0, Fail nums: 6, Unstable nums: 0
+2026-12-26T16:23:35Z [449,900ms] [Error] [omni.usd] Stage opening or closing already in progress

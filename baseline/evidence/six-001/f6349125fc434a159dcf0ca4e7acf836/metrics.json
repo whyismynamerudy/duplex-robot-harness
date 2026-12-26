@@ -1,0 +1,264 @@
+[
+  {
+    "event": "reset",
+    "t": 0.000471,
+    "goal": "Pick up the mint green scissors by 10 cm.",
+    "profile": {
+      "max_age": 1.8,
+      "max_reconnects": 2
+    }
+  },
+  {
+    "event": "connected",
+    "t": 0.612926
+  },
+  {
+    "event": "decision",
+    "t": 1.231202,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-1-1",
+    "delay_ms": 202.74
+  },
+  {
+    "event": "decision",
+    "t": 1.958326,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-1-2",
+    "delay_ms": 217.96
+  },
+  {
+    "event": "decision",
+    "t": 4.53286,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-1-3",
+    "delay_ms": 373.25
+  },
+  {
+    "event": "decision",
+    "t": 6.668264,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-1-4",
+    "delay_ms": 423.47
+  },
+  {
+    "event": "decision",
+    "t": 7.232238,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-1-5",
+    "delay_ms": 312.93
+  },
+  {
+    "event": "decision",
+    "t": 8.155423,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-1-6",
+    "delay_ms": 312.6
+  },
+  {
+    "event": "decision",
+    "t": 8.900529,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-1-7",
+    "delay_ms": 425.0
+  },
+  {
+    "event": "decision",
+    "t": 9.623898,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-1-8",
+    "delay_ms": 369.59
+  },
+  {
+    "event": "decision",
+    "t": 10.95249,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-1-9",
+    "delay_ms": 343.31
+  },
+  {
+    "event": "decision",
+    "t": 11.799064,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-1-10",
+    "delay_ms": 468.59
+  },
+  {
+    "event": "timeout",
+    "t": 14.483272
+  },
+  {
+    "event": "connected",
+    "t": 14.952601
+  },
+  {
+    "event": "decision",
+    "t": 16.249565,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-2-13",
+    "delay_ms": 569.52
+  },
+  {
+    "event": "decision",
+    "t": 17.02556,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-2-14",
+    "delay_ms": 492.72
+  },
+  {
+    "event": "decision",
+    "t": 18.048018,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-2-15",
+    "delay_ms": 668.21
+  },
+  {
+    "event": "decision",
+    "t": 19.306395,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-2-16",
+    "delay_ms": 315.32
+  },
+  {
+    "event": "decision",
+    "t": 20.109035,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-2-17",
+    "delay_ms": 608.88
+  },
+  {
+    "event": "timeout",
+    "t": 22.949928
+  },
+  {
+    "event": "connected",
+    "t": 23.468552
+  },
+  {
+    "event": "decision",
+    "t": 24.72926,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-19",
+    "delay_ms": 498.85
+  },
+  {
+    "event": "decision",
+    "t": 25.654826,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-20",
+    "delay_ms": 667.35
+  },
+  {
+    "event": "decision",
+    "t": 27.076975,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-21",
+    "delay_ms": 1225.0
+  },
+  {
+    "event": "decision",
+    "t": 28.924205,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-23",
+    "delay_ms": 476.85
+  },
+  {
+    "event": "decision",
+    "t": 29.773294,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-24",
+    "delay_ms": 575.93
+  },
+  {
+    "event": "decision",
+    "t": 32.13271,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-25",
+    "delay_ms": 1016.32
+  },
+  {
+    "event": "decision",
+    "t": 32.841958,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-26",
+    "delay_ms": 409.03
+  },
+  {
+    "event": "decision",
+    "t": 34.691892,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-27",
+    "delay_ms": 1014.14
+  },
+  {
+    "event": "decision",
+    "t": 35.332473,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-28",
+    "delay_ms": 445.81
+  },
+  {
+    "event": "decision",
+    "t": 38.411762,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-29",
+    "delay_ms": 529.65
+  },
+  {
+    "event": "decision",
+    "t": 39.285365,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-30",
+    "delay_ms": 516.2
+  },
+  {
+    "event": "decision",
+    "t": 40.565017,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-31",
+    "delay_ms": 728.01
+  },
+  {
+    "event": "decision",
+    "t": 42.400934,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-32",
+    "delay_ms": 831.49
+  },
+  {
+    "event": "decision",
+    "t": 43.382654,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-33",
+    "delay_ms": 640.49
+  },
+  {
+    "event": "decision",
+    "t": 45.70261,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-34",
+    "delay_ms": 968.36
+  },
+  {
+    "event": "decision",
+    "t": 46.476273,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-35",
+    "delay_ms": 557.73
+  },
+  {
+    "event": "decision",
+    "t": 48.532279,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-36",
+    "delay_ms": 544.2
+  },
+  {
+    "event": "decision",
+    "t": 49.219497,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-37",
+    "delay_ms": 448.68
+  },
+  {
+    "event": "decision",
+    "t": 52.047087,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-38",
+    "delay_ms": 370.21
+  },
+  {
+    "event": "decision",
+    "t": 53.770619,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-39",
+    "delay_ms": 325.74
+  },
+  {
+    "event": "decision",
+    "t": 54.81735,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-40",
+    "delay_ms": 773.1
+  },
+  {
+    "event": "decision",
+    "t": 56.890559,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-42",
+    "delay_ms": 487.08
+  },
+  {
+    "event": "decision",
+    "t": 57.760074,
+    "id": "f6349125fc434a159dcf0ca4e7acf836-3-43",
+    "delay_ms": 525.25
+  },
+  {
+    "event": "shutdown",
+    "t": 58.493129,
+    "actions": 38
+  }
+]

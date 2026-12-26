@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Duplex · Tabletop</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js",
+          "three/addons/": "/node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <svg class="brand" viewBox="0 0 32 32" fill="#2859ef">
+        <path d="M1 10 16 2l15 8-15 8zM1 16l4-2 11 6 11-6 4 2-15 8zM1 22l4-2 11 6 11-6 4 2-15 8z" />
+      </svg>
+      <strong>Duplex</strong><span class="crumb">/</span><span class="sub">Tabletop lab</span>
+      <div class="push"></div>
+      <span id="connection"><i></i>Simulation</span><time id="clock">00:00</time>
+      <button id="reset" data-icon="reset">Reset</button><button id="stop" data-icon="stop">Stop</button>
+    </header>
+    <main>
+      <section class="panel view">
+        <div class="bar">
+          <h2 data-icon="camera">Live scene</h2>
+          <div class="push"></div>
+          <div id="views">
+            <button class="active">Orbit</button><button>Top</button><button>Front</button>
+          </div>
+          <button
+            id="labels"
+            class="icon active"
+            title="Toggle labels"
+            aria-label="Toggle labels"
+            aria-pressed="true"
+            data-icon="tag"
+          ></button>
+          <button
+            id="fit"
+            class="icon"
+            title="Reset camera"
+            aria-label="Reset camera"
+            data-icon="fit"
+          ></button>
+        </div>
+        <div id="stage"><div id="notice" role="status" hidden></div></div>
+        <div class="telemetry">
+          <span id="phase">Idle</span><span id="holding">Gripper open</span>
+          <div class="push"></div>
+          <code id="pose"></code>
+        </div>
+      </section>
+      <aside>
+        <section class="panel control">
+          <div class="bar"><h2 data-icon="arm">Motion control</h2></div>
+          <div class="body">
+            <label>Object</label>
+            <div id="objects" class="row"></div>
+            <label>Destination</label>
+            <div id="bins" class="row"></div>
+            <button id="run" data-icon="play">Run transfer</button>
+            <div class="row">
+              <button id="pick">Pick up</button><button id="place">Place</button
+              ><button id="cancel">Cancel</button>
+            </div>
+            <button id="shift" data-icon="shift">Shift object</button>
+          </div>
+        </section>
+        <section class="panel memory">
+          <div class="bar">
+            <h2 data-icon="layers">Spatial memory</h2>
+            <span class="count" id="count">0</span>
+          </div>
+          <div class="body">
+            <div class="selection">
+              <b id="selected"></b>
+              <div class="push"></div>
+              <code id="coords"></code>
+            </div>
+            <div class="row">
+              <button id="save" data-icon="pin">Mark</button
+              ><button id="move" data-icon="move">Hover</button>
+            </div>
+            <form hidden>
+              <input
+                maxlength="36"
+                placeholder="Name this location"
+                aria-label="Mark name"
+                required
+              /><button>Save</button><button type="button" id="dismiss">×</button>
+            </form>
+            <div id="marks"></div>
+          </div>
+        </section>
+      </aside>
+      <section class="panel changes">
+        <div class="bar">
+          <h2 data-icon="activity">World changes</h2>
+          <span class="count" id="unread"></span>
+          <div class="push"></div>
+          <button class="text" id="ack">Mark as seen</button
+          ><button
+            id="export"
+            class="icon"
+            data-icon="download"
+            title="Export session JSON"
+            aria-label="Export session JSON"
+          ></button>
+        </div>
+        <div id="digest" hidden></div>
+        <div id="events" role="log"></div>
+      </section>
+    </main>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>

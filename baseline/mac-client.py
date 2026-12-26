@@ -1,0 +1,91 @@
+"""One Mac policy per SSH session. No TCP listener or shared login."""
+import argparse, json, os, secrets, socket, subprocess, sys, tempfile, time
+from pathlib import Path
+from dataclasses import replace
+os.chdir(Path(__file__).resolve().parent)
+root=Path.cwd()/'.mac'
+sys.path.insert(0,str(root/'rua'))
+os.environ['RUA_DAEMON']=str(root/'ruad')
+from rua import Policy, Skydive, VisionCallback
+from rua.serve import parsed_profile, decode_image
+
+class Diagnostic(Skydive):
+    def receive(self,event,at):
+        if event['type']=='error':
+            err=event.get('error',{})
+            print('Service error',err.get('code'),err.get('param'),str(err.get('message'))[:250],flush=True)
+        return super().receive(event,at)
+
+def handle(p,r):
+    op=r['op']
+    if op=='reset':
+        if p.thread: raise ValueError('Only one session allowed')
+        p.reset(r['goal'])
+        print('Mac session',p.run_id,flush=True)
+        return p.run_id
+    if op=='observe':
+        stamp=time.monotonic()-r['age']
+        return p.submit(r['seq'],{k:decode_image(v) for k,v in r['images'].items()},r['status'],captured=stamp)
+    if op=='poll':
+        a=p.poll()
+        return a.wire(time.monotonic()) if a else None
+    if op=='valid': return p.valid(r['key'])
+    if op=='predict': return p.predict_next(r['key'],r['expected'])
+    if op=='feedback': return p.feedback(r['key'],r['status'],r['detail'],endpoint_ok=r['ok'])
+    raise ValueError(op)
+
+def run(mode):
+    if sys.platform!='darwin': raise SystemExit('Requires native macOS')
+    host=os.getenv('DUPLEX_HOST')
+    if not host and Path('.local/ssh-host').is_file():
+        host=Path('.local/ssh-host').read_text().strip()
+    if not host or host.startswith('-'):
+        raise SystemExit('Set DUPLEX_HOST to your SSH destination')
+    profile=parsed_profile(json.loads((root/'rua/examples/direct.json').read_text()))
+    count=6 if mode=='live-six' else 1
+    if mode not in ('live-pickup','live-six'):
+        profile=replace(profile,max_reconnects=0)
+    print('Reconnect limit',profile.max_reconnects,'max frame age',profile.max_age,flush=True)
+    commands=iter([{'action':'left'},{'action':'move_z','mm':10},{'action':'done'}])
+    live=mode in ('live-check','live-pickup','live-six')
+    remote='/tmp/duplex-'+secrets.token_hex(12)
+    cmd='python -u adapter/mac_link.py'
+    if mode=='sim-check':
+        cmd='DUPLEX_MOTION_CHECK=1 CHECK_LAYOUTS=1 bash baseline.sh --scene-check >logs/mac-scene.log 2>&1 && grep -q "SCENE_CHECK_PASS 0 " logs/mac-scene.log && grep -E "OFFLINE_MOTION|SCENE_CHECK_PASS" logs/mac-scene.log'
+    if mode=='live-pickup':
+        cmd='DUPLEX_LIVE=1 LIVE_LAYOUTS=1 bash baseline.sh >logs/mac-pickup.log 2>&1'
+    if mode=='live-six':
+        cmd='bash batch-eagle.sh'
+    with tempfile.TemporaryDirectory(dir=root) as folder, socket.socket(socket.AF_UNIX) as listener:
+        local=folder+'/s'
+        listener.bind(local)
+        listener.listen(1)
+        listener.settimeout(1)
+        ssh=subprocess.Popen(['ssh','-T','-o','ExitOnForwardFailure=yes','-R',remote+':'+local,
+            host,f'cd ~/projects/duplex-robot-harness && source activate.sh && export DUPLEX_SOCKET={remote} && trap "rm -f {remote}" EXIT && {cmd}'])
+        try:
+            for index in range(count):
+                print('Episode',index+1,'of',count,flush=True)
+                backend=Diagnostic(use_codex_login=True) if live else VisionCallback(lambda *_:next(commands))
+                deadline=time.monotonic()+420
+                while ssh.poll() is None and time.monotonic()<deadline:
+                    try: conn,_=listener.accept(); break
+                    except socket.timeout: continue
+                else: raise SystemExit('No Eagle connection')
+                with conn, conn.makefile('rb') as reader, Policy(profile,backend,output=root/'runs',lookahead=isinstance(backend,Skydive)) as p:
+                    conn.settimeout(45)
+                    while line:=reader.readline(8000000):
+                        result=handle(p,json.loads(line))
+                        conn.sendall(json.dumps(dict(value=result,stop=p.stop_event.is_set())).encode()+b'\n')
+            status=ssh.wait(timeout=80)
+            if mode=='live-pickup' and status==0:
+                subprocess.run(['ssh',host,f'cat ~/projects/duplex-robot-harness/results/live/{p.run_id}/episode.json'],check=True)
+            return status
+        finally:
+            if ssh.poll() is None:
+                ssh.terminate()
+                ssh.wait()
+if __name__=='__main__':
+    cli=argparse.ArgumentParser()
+    cli.add_argument('mode',choices=['offline-check','live-check','sim-check','live-pickup','live-six'])
+    sys.exit(run(cli.parse_args().mode))
