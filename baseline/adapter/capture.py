@@ -10,7 +10,8 @@ from skyrua.vision.cameras import cameras_for
 
 
 class Script:
-    def __init__(self, rows):
+    def __init__(self, rows, hold_ticks=0):
+        self.hold_ticks = hold_ticks
         self.rows = rows
         self.stop_event = Event()
 
@@ -19,6 +20,9 @@ class Script:
 
     def poll(self):
         if not self.rows:
+            if self.hold_ticks:
+                self.hold_ticks -= 1
+                return None
             return SimpleNamespace(name='done', id=-1, frame=self.seq)
         if self.seq >= self.rows[0]['step']:
             return SimpleNamespace(id=len(self.rows), **self.rows.pop(0))
@@ -31,9 +35,15 @@ class Script:
 
 def capture(env, loop_type, root):
     layout = int(env.env_seeds[0])
+    index = layout
+    validate = os.getenv('DUPLEX_VALIDATE') == '1'
+    tracker = SurfaceTrack
+    if validate:
+        from .fusion import EqualFusionTrack
+        tracker = EqualFusionTrack
     variants = os.getenv('DUPLEX_VARIANTS')
     heldout = os.getenv('DUPLEX_HELDOUT') == '1'
-    if env.num_envs != 1 or layout not in range(4 if variants else 6 if heldout else 1):
+    if env.num_envs != 1 or layout not in range(5 if validate else 4 if variants else 6 if heldout else 1):
         raise ValueError('unexpected pickup layout')
     if heldout and layout == 0:
         env.success[0] = False
@@ -45,7 +55,7 @@ def capture(env, loop_type, root):
         params = json.loads((Path(variants)/'variants.json').read_text())[layout]
         layout = params[0]
     if heldout or variants:
-        out = out / str(layout)
+        out = out / str(index if validate else layout)
     out.mkdir(parents=True)
     print('RGBD_CAPTURE', out, flush=True)
     if variants:
@@ -70,7 +80,7 @@ def capture(env, loop_type, root):
                         return {k:View(frame[k],frame[k+'_depth'],frame[k+'_pose'],frame[k+'_K'])
                                 for k in self.views}
                 try:
-                    self.track = SurfaceTrack(action.frame, load(action.frame)['head'], action.xy)
+                    self.track = tracker(action.frame, load(action.frame)['head'], action.xy)
                 except ValueError as error:
                     print('RGBD_MARK_FAILED', error, flush=True)
                 if self.track:
@@ -112,13 +122,19 @@ def capture(env, loop_type, root):
     if variants and layout == 5:
         # Capture the initial tip and roll, omitting later repeated attempts.
         rows = [a for a in rows if a['step'] < 180]
-    (out / 'commands.json').write_text(json.dumps(rows))
-    if os.getenv('DUPLEX_MISS') == '1':
+    if validate:
+        rows = [a for a in rows if a['name'] != 'done']
+        if os.getenv('DUPLEX_EXTEND') == '1':
+            # Hold through the original scoring window before the extra lift.
+            step = rows[-1]['step']+32
+            rows.append(dict(step=step,frame=step-1,name='move_z',xy=None,mm=40))
+    if os.getenv('DUPLEX_MISS') == '1' or (validate and params[4]):
         # Negative control. Hold instead of closing, then execute the same lift.
         last_close = max(i for i, a in enumerate(rows) if a['name'] == 'close')
         rows.pop(last_close)
         print('RGBD_NEGATIVE_CONTROL', flush=True)
-    loop = Recorder(env, Script(rows))
+    (out / 'commands.json').write_text(json.dumps(rows))
+    loop = Recorder(env, Script(rows, hold_ticks=20 if validate else 0))
     reason = loop.run()
     if loop.steps not in truth:
         loop.observe()

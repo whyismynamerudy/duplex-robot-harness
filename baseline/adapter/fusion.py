@@ -29,7 +29,20 @@ def fuse(depth, center, shifts, residual, support):
                 margin_mm=margin,above_100=estimate-margin>=100)
 
 
+def equal_blend(row):
+    """Keep the original uncertainty margin, change only the point estimate."""
+    depth,center = row['depth_lift_mm'],row['center_lift_mm']
+    if depth is None:
+        return
+    row['weighted_mm'] = row['lift_mm']
+    row['lift_mm'] = (depth+center)/2 if center is not None else depth
+    row['center_weight'] = .5 if center is not None else 0.
+    row['above_100'] = row['lift_mm']-row['margin_mm'] >= 100
+
+
 class FusionTrack(CenterTrack):
+    equal = False
+
     def update(self,tick,views):
         cells = self.model.cells
         support = sum(c[3].bit_count()>1 for c in cells.values())/max(1,len(cells))
@@ -39,8 +52,14 @@ class FusionTrack(CenterTrack):
                            for k in self.sources]) if self.vertical else None
         row['center_lift_mm'] = center
         row.update(fuse(row['depth_lift_mm'],center,shifts,row['residual_mm'],support))
+        if self.equal:
+            equal_blend(row)
         if row['lift_mm'] is not None:
             row['lift_source'] = 'fusion' if center is not None else 'depth'
             verdict = '100mm supported' if row['above_100'] else '100mm unconfirmed'
             row['hint'] = f"lift {row['lift_mm']:+.1f}mm | margin {row['margin_mm']:.1f}mm | {verdict}"
         return row
+
+
+class EqualFusionTrack(FusionTrack):
+    equal = True

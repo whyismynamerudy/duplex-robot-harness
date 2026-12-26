@@ -9,9 +9,15 @@ import sys
 VARIANTS = [(0, -4, 3, 6), (1, 7, -6, -12), (2, 4, -4, 15), (5, -9, 7, -18)]
 
 
-def generate(directory):
+# Validation variants also specify whether to skip the last grasp.
+PICKUPS = [(0, 3, -2, -4, False), (1, -5, 4, 8, False),
+           (0, 5, 4, 5, True), (2, -2, 2, -5, False),
+           (0, -3, 5, 9, False)]
+
+
+def generate(directory, variants=VARIANTS):
     directory.mkdir()
-    for index, (source, dx, dy, yaw) in enumerate(VARIANTS):
+    for index, (source, dx, dy, yaw, *_) in enumerate(variants):
         scene = json.loads(Path(f'layouts/{source}.json').read_text())
         target, = [obj for group in scene['Rigid'].values() for obj in group
                    if obj.get('label') == 'target']
@@ -22,8 +28,9 @@ def generate(directory):
         w,x,y,z = target['default_ori']
         target['default_ori'] = [c*w-s*z,c*x-s*y,c*y+s*x,c*z+s*w]
         (directory/f'general_pickup_{index}.json').write_text(json.dumps(scene))
-    (directory/'variants.json').write_text(json.dumps(VARIANTS))
+    (directory/'variants.json').write_text(json.dumps(variants))
 
 
 if __name__ == '__main__':
-    generate(Path(sys.argv[1]))
+    batches = {'fresh': VARIANTS, 'validate': PICKUPS, 'extend': [PICKUPS[0], PICKUPS[3]]}
+    generate(Path(sys.argv[1]), batches[sys.argv[2] if len(sys.argv)>2 else 'fresh'])

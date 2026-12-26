@@ -1,0 +1,300 @@
+{
+  "validation": [
+    {
+      "ticks": 192,
+      "observed": 175,
+      "mae_mm": {
+        "depth": 11.0297,
+        "weighted": 12.0483,
+        "equal": 11.6538
+      },
+      "first_high": null,
+      "high_ticks": 0,
+      "unknown_high": 0,
+      "peak_mm": 82.08,
+      "final_mm": 82.08,
+      "hold_high": 0,
+      "hold_confirmed": 20,
+      "raw": {
+        "correct": 0,
+        "false_high": 22,
+        "missed": 0,
+        "first_tick": 192
+      },
+      "guarded": {
+        "correct": 0,
+        "false_high": 21,
+        "missed": 0,
+        "first_tick": 193
+      },
+      "last_motion": {
+        "action": "move_z",
+        "step": 191,
+        "status": "failed"
+      },
+      "last_estimate_mm": 123.49000000000001,
+      "last_margin_mm": 6.919,
+      "variant": [
+        0,
+        3,
+        -2,
+        -4,
+        false
+      ]
+    },
+    {
+      "ticks": 83,
+      "observed": 81,
+      "mae_mm": {
+        "depth": 8.5364,
+        "weighted": 11.0035,
+        "equal": 11.9149
+      },
+      "first_high": null,
+      "high_ticks": 0,
+      "unknown_high": 0,
+      "peak_mm": 86.41,
+      "final_mm": 77.66,
+      "hold_high": 0,
+      "hold_confirmed": 0,
+      "raw": {
+        "correct": 0,
+        "false_high": 21,
+        "missed": 0,
+        "first_tick": 101
+      },
+      "guarded": {
+        "correct": 0,
+        "false_high": 0,
+        "missed": 0,
+        "first_tick": null
+      },
+      "last_motion": {
+        "action": "move_z",
+        "step": 98,
+        "status": "completed"
+      },
+      "last_estimate_mm": 107.775,
+      "last_margin_mm": 17.831,
+      "variant": [
+        1,
+        -5,
+        4,
+        8,
+        false
+      ]
+    },
+    {
+      "ticks": 192,
+      "observed": 175,
+      "mae_mm": {
+        "depth": 0.9925,
+        "weighted": 1.0678,
+        "equal": 1.0581
+      },
+      "first_high": null,
+      "high_ticks": 0,
+      "unknown_high": 0,
+      "peak_mm": 22.57,
+      "final_mm": 0.0,
+      "hold_high": 0,
+      "hold_confirmed": 0,
+      "raw": {
+        "correct": 0,
+        "false_high": 0,
+        "missed": 0,
+        "first_tick": null
+      },
+      "guarded": {
+        "correct": 0,
+        "false_high": 0,
+        "missed": 0,
+        "first_tick": null
+      },
+      "last_motion": {
+        "action": "move_z",
+        "step": 191,
+        "status": "failed"
+      },
+      "last_estimate_mm": 0.295,
+      "last_margin_mm": 3.0,
+      "variant": [
+        0,
+        5,
+        4,
+        5,
+        true
+      ]
+    },
+    {
+      "ticks": 336,
+      "observed": 309,
+      "mae_mm": {
+        "depth": 6.1966,
+        "weighted": 5.319,
+        "equal": 5.0652
+      },
+      "first_high": null,
+      "high_ticks": 0,
+      "unknown_high": 0,
+      "peak_mm": 94.67,
+      "final_mm": 94.66,
+      "hold_high": 0,
+      "hold_confirmed": 0,
+      "raw": {
+        "correct": 0,
+        "false_high": 0,
+        "missed": 0,
+        "first_tick": null
+      },
+      "guarded": {
+        "correct": 0,
+        "false_high": 0,
+        "missed": 0,
+        "first_tick": null
+      },
+      "last_motion": {
+        "action": "move_z",
+        "step": 363,
+        "status": "completed"
+      },
+      "last_estimate_mm": 91.69,
+      "last_margin_mm": 4.705,
+      "variant": [
+        2,
+        -2,
+        2,
+        -5,
+        false
+      ]
+    },
+    {
+      "ticks": 192,
+      "observed": 187,
+      "mae_mm": {
+        "depth": 4.5548,
+        "weighted": 5.0935,
+        "equal": 4.9597
+      },
+      "first_high": 193,
+      "high_ticks": 21,
+      "unknown_high": 0,
+      "peak_mm": 113.16,
+      "final_mm": 113.15,
+      "hold_high": 20,
+      "hold_confirmed": 20,
+      "raw": {
+        "correct": 21,
+        "false_high": 1,
+        "missed": 0,
+        "first_tick": 192
+      },
+      "guarded": {
+        "correct": 21,
+        "false_high": 1,
+        "missed": 0,
+        "first_tick": 192
+      },
+      "last_motion": {
+        "action": "move_z",
+        "step": 191,
+        "status": "failed"
+      },
+      "last_estimate_mm": 130.89499999999998,
+      "last_margin_mm": 6.834,
+      "variant": [
+        0,
+        -3,
+        5,
+        9,
+        false
+      ]
+    }
+  ],
+  "followups": [
+    {
+      "ticks": 222,
+      "observed": 205,
+      "mae_mm": {
+        "depth": 15.5523,
+        "weighted": 16.8549,
+        "equal": 16.4063
+      },
+      "first_high": null,
+      "high_ticks": 0,
+      "unknown_high": 0,
+      "peak_mm": 82.08,
+      "final_mm": 82.08,
+      "hold_high": 0,
+      "hold_confirmed": 20,
+      "raw": {
+        "correct": 0,
+        "false_high": 52,
+        "missed": 0,
+        "first_tick": 192
+      },
+      "guarded": {
+        "correct": 0,
+        "false_high": 51,
+        "missed": 0,
+        "first_tick": 193
+      },
+      "last_motion": {
+        "action": "move_z",
+        "step": 223,
+        "status": "failed"
+      },
+      "last_estimate_mm": 124.305,
+      "last_margin_mm": 7.518,
+      "variant": [
+        0,
+        3,
+        -2,
+        -4,
+        false
+      ]
+    },
+    {
+      "ticks": 369,
+      "observed": 342,
+      "mae_mm": {
+        "depth": 4.8686,
+        "weighted": 4.5646,
+        "equal": 4.2184
+      },
+      "first_high": 396,
+      "high_ticks": 22,
+      "unknown_high": 0,
+      "peak_mm": 129.94,
+      "final_mm": 129.93,
+      "hold_high": 20,
+      "hold_confirmed": 20,
+      "raw": {
+        "correct": 22,
+        "false_high": 0,
+        "missed": 0,
+        "first_tick": 396
+      },
+      "guarded": {
+        "correct": 22,
+        "false_high": 0,
+        "missed": 0,
+        "first_tick": 396
+      },
+      "last_motion": {
+        "action": "move_z",
+        "step": 395,
+        "status": "failed"
+      },
+      "last_estimate_mm": 128.32,
+      "last_margin_mm": 6.923,
+      "variant": [
+        2,
+        -2,
+        2,
+        -5,
+        false
+      ]
+    }
+  ]
+}

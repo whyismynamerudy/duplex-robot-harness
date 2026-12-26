@@ -513,3 +513,59 @@ Only two ticks actually reached the target. Both guarded methods confirmed
 the scissors and missed the seashell, just as both raw blends did on those
 two ticks. Test the equal blend and margin on new pickups before relying
 on them. No live policy behavior changed.
+
+### Fresh pickup validation with an equal blend
+
+[EqualFusionTrack](adapter/fusion.py) gives depth shift and reconstructed
+center lift equal weight when both are available. It keeps the previous
+uncertainty margin, including the disagreement penalty. On depth-only
+frames it uses that single estimate. An unknown estimate never confirms.
+The decision rule is estimated rise minus margin at least 100 mm. The
+margin is a heuristic. Shared bias can affect both inputs at once.
+
+On the provisioned Linux host, use a new simulator run and set RUN to the
+parent of the numbered RGBD_CAPTURE directories.
+
+```sh
+bash rgbd.sh validate
+source sim6-env.sh
+RUN=results/rgbd/YOUR_RUN_ID
+for i in 0 1 2 3 4; do "$sim6/bin/python" score_pickups.py "$RUN/$i" || exit 1; done
+"$sim6/bin/python" -m unittest discover
+```
+
+[Five new variants](fresh_layouts.py) use known assets and commands with
+new starting translations and yaw. The third skips the final close. The
+simulator runs the tracker inline, and a scripted policy ignores the hints.
+To retain the final 20 hold ticks, only the temporary simulator copy raises
+the automatic success threshold to 500 mm. Ignore its task pass flags.
+[The evaluator](score_pickups.py) replays the RGB-D frames, checks predictions
+against the inline hints, then measures actual object-origin rise from the
+mark frame using Isaac labels and the original 100 mm criterion. A false
+high is a confirmation below that threshold. A miss is an observed tick
+above or at threshold without a confirmation. Unknowns are reported
+separately. Consecutive ticks from one attempt are correlated.
+
+For the separate follow-up controls, use `bash rgbd.sh extend` and score
+folders 0 and 1 of its new run. These repeat validation attempts 0 and 3
+with an extra 40 mm upward command scheduled 32 ticks after the preceding
+command's scheduled start. They use the same estimator and margin. Keep
+them separate because the cases were selected after seeing the initial
+attempts. Neither batch measures autonomous Skydive task success.
+
+[Validation results](results/pickups.json) cover 927 observed ticks of 995
+across the five attempts. Equal blending averaged 6.13 mm absolute error,
+compared with 6.00 mm for depth and 6.24 mm for confidence weighting.
+Raw and guarded decisions both detected all 21 positive ticks in the one
+successful lift. The margin reduced false highs from 44 ticks to 22.
+It blocked all 21 on the shovel. In the first scissors run, however,
+the final estimate was 123.49 mm with a 6.92 mm margin against an actual
+82.08 mm. All 20 hold ticks were false confirmations. The other premature
+confirmation came one tick before the successful scissors crossing.
+
+The extended scissors command failed without a further rise. The extended
+seashell reached 129.93 mm and all 22 positive ticks were confirmed with
+no early calls. The controller reported the last upward command as failed
+for both extended runs and all three initial scissors runs. A partial
+motion can still raise an object. Use measured heights to evaluate the
+estimator, and keep this verdict advisory.

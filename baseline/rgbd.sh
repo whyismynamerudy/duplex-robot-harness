@@ -2,14 +2,16 @@
 # Offline only. Keep upstream RGB configuration intact.
 set -euo pipefail
 cd "$(dirname "$0")"
-unset DUPLEX_SOCKET DUPLEX_LIVE DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_MISS DUPLEX_HELDOUT DUPLEX_VARIANTS
+unset DUPLEX_SOCKET DUPLEX_LIVE DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_MISS DUPLEX_HELDOUT DUPLEX_VARIANTS DUPLEX_VALIDATE DUPLEX_EXTEND
 export CHECK_LAYOUTS=1
 case "${1:-pickup}" in
   pickup) ;;
+  extend) export DUPLEX_EXTEND=1 DUPLEX_VALIDATE=1 CHECK_LAYOUTS=2 ;;
+  validate) export DUPLEX_VALIDATE=1 CHECK_LAYOUTS=5 ;;
   fresh) export CHECK_LAYOUTS=4 ;;
   heldout) export DUPLEX_HELDOUT=1 CHECK_LAYOUTS=6 ;;
   miss) export DUPLEX_MISS=1 ;;
-  *) echo "Expected pickup, fresh, heldout or miss"; exit 2 ;;
+  *) echo "Expected pickup, validate, extend, fresh, heldout or miss"; exit 2 ;;
 esac
 export DUPLEX_SIM=6 DUPLEX_RGBD=1 DUPLEX_CAMERA_STRIDE=1
 depth_tree=$(mktemp -d ./dojo-depth.XXXXXX)
@@ -18,9 +20,15 @@ trap 'rm -f "$launcher"; rm -rf "$depth_tree"' EXIT
 tar -C dojo6 --exclude=.git --exclude=eval_result -cf - . | tar -C "$depth_tree" -xf -
 sed -i 's/^    depth: false/    depth: true/' "$depth_tree/env_cfg/arx_x5.yml"
 sed -i 's/^    # /    /' "$depth_tree/env_cfg/camera/camera_config.yml"
-if [[ ${1:-} == fresh ]]; then
+if [[ ${1:-} == fresh || ${DUPLEX_VALIDATE:-} == 1 ]]; then
     export DUPLEX_VARIANTS="$PWD/$depth_tree/variants"
-    python3 fresh_layouts.py "$DUPLEX_VARIANTS"
+    python3 fresh_layouts.py "$DUPLEX_VARIANTS" "$1"
+    if [[ ${DUPLEX_VALIDATE:-} == 1 ]]; then
+        # Allow observation after 100 mm. Score actual height separately.
+        task="$depth_tree/task/RoboDojo/tasks/general_pickup.py"
+        sed -i 's/z_threshold=0.1)/z_threshold=0.5)/' "$task"
+        grep -q 'z_threshold=0.5)' "$task"
+    fi
     sed -i 's/^        layout_dir = Path(ASSETS_PATH, "Eval_Layout".*/        layout_dir = Path(os.environ["DUPLEX_VARIANTS"])/' "$depth_tree/env/seed_manager/seed_manager.py"
     grep -q DUPLEX_VARIANTS "$depth_tree/env/seed_manager/seed_manager.py"
 fi
