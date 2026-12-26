@@ -68,3 +68,11 @@ Eagle run directories within the project are `results/live/3594af58db3b4547be350
 [Full report](evidence/six-001/README.md) · [Results CSV](evidence/six-001/episodes.csv) · [Official scores](evidence/six-001/_result.json)
 
 Run `.mac/.venv/bin/python mac-client.py live-six` from this directory for six live episodes using account quota. The Mac must remain connected. Eagle needs batch-eagle.sh in the staged project alongside baseline.sh. Monitor the printed log path or the duplex-six tmux session. Each episode starts a fresh Mac policy. To recompute the recorded numbers offline, run `python3 summarize-six.py evidence/six-001`.
+
+## Offline timing probe
+
+Stage offline-timing.sh and the current adapter on Linux. Run `.mac/.venv/bin/python mac-client.py offline-timing` on the Mac. The duplex-timing tmux session uses Isaac Sim layout 0, the SSH bridge, three cameras, local scripted arm moves and RUA streaming logic. No Skydive session is opened. The stand-in approximates media handoff with a 100 ms timer. Delays of 467, 688, 878 and 965 ms are repeated four times, followed by 1200, 1400 and 1900 ms probes. The last probe intentionally exceeds the 1800 ms lifetime. The simulator check confirms command execution and shutdown, not a pickup or acceptance of every response.
+
+Use `python3 timing-report.py .mac/runs/<session>/events.jsonl` to measure the gap between panels presenting distinct simulation ticks. Repeated panels for the same tick are excluded. [Measurements](results/offline-timing.txt) list the earlier scissors trial, the GPU-contended scissors trial and two offline probes in order. The first probe ended with a single-move displacement assertion after the journal closed. The second used a dedicated multi-move completion check. Both produced the same decision counts. The comparison mixes live and scripted inputs and cannot isolate GPU effects.
+
+For complete live batches, save the Mac console log and run `python3 collect-six.py LOG OUTPUT` to retrieve six episodes and compute the summary. Add `--videos` to retrieve replays. The collector refuses incomplete batches.

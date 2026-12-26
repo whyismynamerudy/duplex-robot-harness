@@ -1,0 +1,24 @@
+f6349125fc434a159dcf0ca4e7acf836 unique observation intervals 65 p50/p90 ms 805 1029
+cb9d0d77cb7e4b57aff1f94c32db0d4a unique observation intervals 116 p50/p90 ms 1253 1675
+ad9663c2cd7742fa81b27ced5b5323b9 unique observation intervals 28 p50/p90 ms 785 939
+467 decision  5
+688 decision  4
+878 decision  4
+965 discard old observation 1
+965 decision  3
+1200 timeout expired source 1
+1400 decision  1
+1900 timeout expired source 1
+Receipts {'completed': 17}
+Shutdown True
+8db518470a454d04b446ad5a6d017dbc unique observation intervals 28 p50/p90 ms 813 935
+467 decision  5
+688 decision  4
+878 decision  4
+965 discard old observation 1
+965 decision  3
+1200 timeout expired source 1
+1400 decision  1
+1900 timeout expired source 1
+Receipts {'completed': 17}
+Shutdown True

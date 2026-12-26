@@ -122,7 +122,10 @@ def eval_one_episode(TASK_ENV,model_client):
         env=TASK_ENV
         snap=parse_obs(env.get_obs(),0,0)
         layout=int(env.env_seeds[0])
-        out=ROOT/'results'/'scene-check'/str(layout)
+        timing=os.getenv('DUPLEX_TIMING_CHECK')=='1'
+        if timing and (not os.getenv('DUPLEX_SOCKET') or os.getenv('DUPLEX_LIVE')):
+            raise RuntimeError('Timing check requires the offline bridge')
+        out=ROOT/'results'/('timing-check' if timing else 'scene-check')/str(layout)
         out.mkdir(exist_ok=True,parents=True)
         assert layout in range(6) and env.num_envs==1
         for key,image in snap.images.items():
@@ -144,7 +147,13 @@ def eval_one_episode(TASK_ENV,model_client):
                 reason=loop.run()
                 movement=(loop.driver.grasp_pose('left')[:3,3]-origin)*1000
                 print('OFFLINE_MOTION',layout,reason,movement,loop.actions,flush=True)
-                assert reason=='done' and abs(movement[2]-10)<4
+                if timing:
+                    # Exercises repeated commands, including intentionally expired ones.
+                    assert reason=='done' and loop.actions[-1]['action']=='done'
+                    assert any(a['action']=='move_z' and a['status']=='completed' for a in loop.actions)
+                    print('TIMING_CHECK_COMPLETE',layout,loop.steps,flush=True)
+                else:
+                    assert reason=='done' and abs(movement[2]-10)<4
         print('SCENE_CHECK_PASS',layout,snap.instruction,flush=True)
         env.success[0]=False
         env.is_episode_end()
