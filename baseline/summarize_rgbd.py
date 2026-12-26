@@ -16,7 +16,20 @@ def summarize(folder):
     # corresponding landmark. Large separation is a diagnostic for drift.
     offsets = [math.dist(r['xyz_mm'][:2], [1000*x for x in truth[str(r['tick'])][:2]])
                for r in valid]
+    commands = json.loads((folder/'commands.json').read_text())
+    mark = next(c['frame'] for c in commands if c['name']=='move_xy')
+    z0 = truth[str(mark)][2]
+    errors = [abs(r['lift_mm']-1000*(truth[str(r['tick'])][2]-z0)) for r in valid]
+    gaps = recoveries = 0
+    for row in rows:
+        if row['lift_mm'] is None:
+            gaps += 1
+        else:
+            recoveries += int(gaps >= 10)
+            gaps = 0
     return dict(layout=int(folder.name), **metrics['all'],
+                within_10mm=sum(e <= 10 for e in errors),
+                returns_after_10_unknowns=recoveries,
                 head_tracked=metrics['head']['tracked'],
                 masked_tracked=metrics['all_dropout'].get('window',{}).get('tracked'),
                 masked_ticks=metrics['all_dropout'].get('window',{}).get('frames',0),

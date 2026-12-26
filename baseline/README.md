@@ -104,7 +104,7 @@ Before spending live quota, test reacquisition against labeled visible frames, e
 
 ## Offline 3D pickup experiment
 
-This is a separate RGB-D experiment on layout zero. It adds simulator depth to
+This separate RGB-D experiment starts with layout zero. It adds simulator depth to
 the three calibrated RGB cameras. The live RGB baseline stays unchanged.
 The fixture contains only the dispatched motion parameters and tick numbers
 from a successful scissors pickup. No model runs during capture or scoring.
@@ -127,6 +127,8 @@ depth in metres, intrinsics and camera-to-world transforms for that tick.
 The recorder writes independent simulator object positions to truth.json.
 The tracker never receives those labels. The scorer writes tracks.json,
 checks inline hints against replay when available, then reads truth.json.
+
+### Original tracker at c752e65
 
 The first move_xy marks the head image at tick 20, dispatched at tick 22.
 The gripper obscures that pixel, so initialization searches within 12 pixels
@@ -202,3 +204,53 @@ drifted up to 236 mm horizontally from the target origin and expired before
 a 105.54 mm lift. The clock's click neighborhood was entirely above the
 45 mm initialization limit. Keep these hints advisory until the tracker
 can reacquire the right object and handle taller targets.
+
+### Segmented RGB-D replay
+
+Run from the provisioned Linux project root with NumPy and OpenCV in the
+simulator environment. Use a fresh output directory for each run.
+
+```sh
+bash replay_rgbd.sh results/rgbd/YOUR_RUN_ID results/rgbd/new-replay
+```
+
+The wrapper links the input frames, commands and evaluator truth into the
+new folder. It leaves old inline hints and scores alone. No simulator or
+model starts. The same command accepts a single scissors capture. Keep the
+original input folders while using the links.
+
+The updated tracker uses the marked patch to seed an RGB-D segmentation.
+It filters dark fingers and the tabletop, without imposing a maximum object
+height. It splits connected regions at depth jumps over 12 mm, ranks them by
+support and distance and withholds ambiguous matches. The appearance reference
+stays fixed. The search allows up to 60 mm of sideways displacement after a
+gap. After ten missing ticks, two consecutive candidates within 25 mm of each
+other are required to resume. These are heuristics for this simulator.
+Long displacements, dark objects and similar adjacent objects remain difficult.
+
+[Updated scores](results/segmented-rgbd.json) use the same recordings as the
+[original scores](results/heldout-rgbd.json). We adjusted the lateral gate
+after inspecting drift on these recordings, so these are development results.
+The 10 mm tolerance is a diagnostic chosen for this analysis. Both columns
+count all ticks from first dispatch, including unknowns.
+
+| Layout | Estimate available | Within 10 mm of Isaac | Returns after ≥10 unknowns |
+| --- | ---: | ---: | ---: |
+| Shovel | 61/67 | 42/67 | 0 |
+| Seashell | 271/310 | 270/310 | 2 |
+| Car 1 | 526/573 | 485/573 | 2 |
+| Car 2 | 503/530 | 437/530 | 1 |
+| Clock | 379/568 | 9/568 | 4 |
+| Combined | 1,740/2,048 | 1,243/2,048 | 9 |
+| Original combined | 437/2,048 | 358/2,048 | 0 |
+
+A return means the tracker reported a point again. Identity is unverified.
+On ticks with estimates, mean absolute error rose from 4.6 to 10.7 mm as
+coverage expanded. The rotating clock alone averaged 30.17 mm. The shovel
+ended in camera disagreement. The seashell finished at 80.92 mm estimated
+versus 105.54 mm measured, missing the only 100 mm crossing in these five.
+The scissors controls ended at 115.08 mm for pickup and 0.05 mm for the miss
+versus 112.53 and 0 mm. During pickup the surface estimate crossed 100 mm
+before the object origin did on 24 ticks. Keep lift advisory. A surface can
+move vertically with object rotation, even without a corresponding change in
+the object's center height.

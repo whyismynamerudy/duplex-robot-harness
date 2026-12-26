@@ -42,7 +42,7 @@ class TrackTest(unittest.TestCase):
         self.assertIsNone(r['lift_mm'])
         self.assertEqual(r['last_seen'],0)
         self.assertEqual(self.m.update(2,{'head':camera()})['state'],'single')
-        self.assertEqual(self.m.update(14,{'head':camera()})['state'],'expired')
+        self.assertEqual(self.m.update(14,{'head':camera()})['state'],'confirming')
         with self.assertRaises(ValueError):
             self.m.update(12,{})
 
@@ -61,3 +61,33 @@ class TrackTest(unittest.TestCase):
         other.rgb[:] = [240,20,20]
         self.assertIsNone(self.m.update(1,{'head':other})['lift_mm'])
         self.assertIsNone(self.m.update(2,{'head':camera(.92)})['lift_mm'])
+
+    def test_tall_neutral_object(self):
+        view = camera(.88)
+        view.rgb[view.depth>0] = [185,185,185]
+        track = SurfaceTrack(0,view,(50,50))
+        self.assertAlmostEqual(track.origin[2],.88)
+        self.assertEqual(track.update(1,{'head':view})['lift_mm'],0)
+
+    def test_depth_boundary_splits_touching_same_color_objects(self):
+        view = camera()
+        view.rgb[45:56,56:70] = [90,180,80]
+        view.depth[45:56,56:70] = .16
+        result = self.m.update(1,{'head':view})
+        self.assertEqual(result['lift_mm'],0)
+        self.assertEqual(result['xyz_mm'][0],0)
+
+    def test_reacquisition_needs_consecutive_consistent_observations(self):
+        for tick in range(1,15):
+            self.assertIsNone(self.m.update(tick,{})['lift_mm'])
+        for tick,z in [(15,.78),(16,.82)]:
+            self.assertIsNone(self.m.update(tick,{'head':camera(z)})['lift_mm'])
+        self.assertIsNone(self.m.update(17,{})['lift_mm'])
+        self.assertIsNone(self.m.update(18,{'head':camera(.82)})['lift_mm'])
+        self.assertEqual(self.m.update(19,{'head':camera(.82)})['lift_mm'],45)
+
+    def test_no_jump_to_distant_matching_segment(self):
+        view = camera()
+        view.pose[0,3] = .08
+        for tick in (1,20,21):
+            self.assertIsNone(self.m.update(tick,{'head':view})['lift_mm'])
