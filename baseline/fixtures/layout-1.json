@@ -1,0 +1,18 @@
+[
+  [8, 4, "right", null, null],
+  [16, 12, "vertical", null, null],
+  [27, 24, "vertical", null, null],
+  [39, 36, "move_xy", [479, 226], null],
+  [43, 36, "move_z", null, -40],
+  [52, 48, "move_z", null, -40],
+  [56, 52, "move_z", null, -40],
+  [59, 56, "move_z", null, -40],
+  [63, 56, "move_z", null, -10],
+  [69, 64, "close", null, null],
+  [80, 76, "move_z", null, 40],
+  [84, 80, "move_z", null, 40],
+  [88, 84, "move_z", null, 10],
+  [92, 88, "move_z", null, 10],
+  [98, 92, "move_z", null, 40],
+  [105, 100, "done", null, null]
+]

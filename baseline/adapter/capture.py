@@ -30,9 +30,17 @@ class Script:
 
 
 def capture(env, loop_type, root):
-    if env.num_envs != 1 or int(env.env_seeds[0]) != 0:
-        raise ValueError('expected pickup layout zero')
+    layout = int(env.env_seeds[0])
+    heldout = os.getenv('DUPLEX_HELDOUT') == '1'
+    if env.num_envs != 1 or layout not in range(6 if heldout else 1):
+        raise ValueError('unexpected pickup layout')
+    if heldout and layout == 0:
+        env.success[0] = False
+        env.is_episode_end()
+        return
     out = root / 'results' / 'rgbd' / os.environ['ROBODOJO_RUN_ID']
+    if heldout:
+        out = out / str(layout)
     out.mkdir(parents=True)
     print('RGBD_CAPTURE', out, flush=True)
     truth = {}
@@ -43,9 +51,11 @@ def capture(env, loop_type, root):
 
     class Recorder(loop_type):
         track = None
+        attempted = False
 
         def execute(self, action):
-            if action.name == 'move_xy' and self.track is None:
+            if action.name == 'move_xy' and not self.attempted:
+                self.attempted = True
                 # Resolve the mark against the original observation, then catch up.
                 def load(tick):
                     with np.load(out / f'{tick:04}.npz') as frame:
@@ -85,7 +95,12 @@ def capture(env, loop_type, root):
             return snap
 
     env.step_lim = 1500
-    rows = json.loads((root / 'fixtures/pickup.json').read_text())
+    if heldout:
+        trace = json.loads((root / 'fixtures' / f'layout-{layout}.json').read_text())
+        rows = [dict(step=t, frame=f, name=n, xy=xy, mm=mm) for t,f,n,xy,mm in trace]
+    else:
+        rows = json.loads((root / 'fixtures/pickup.json').read_text())
+    (out / 'commands.json').write_text(json.dumps(rows))
     if os.getenv('DUPLEX_MISS') == '1':
         # Negative control. Hold instead of closing, then execute the same lift.
         last_close = max(i for i, a in enumerate(rows) if a['name'] == 'close')

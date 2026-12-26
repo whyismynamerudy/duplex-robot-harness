@@ -2,13 +2,15 @@
 # Offline only. Keep upstream RGB configuration intact.
 set -euo pipefail
 cd "$(dirname "$0")"
-unset DUPLEX_SOCKET DUPLEX_LIVE DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_MISS
+unset DUPLEX_SOCKET DUPLEX_LIVE DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_MISS DUPLEX_HELDOUT
+export CHECK_LAYOUTS=1
 case "${1:-pickup}" in
   pickup) ;;
+  heldout) export DUPLEX_HELDOUT=1 CHECK_LAYOUTS=6 ;;
   miss) export DUPLEX_MISS=1 ;;
-  *) echo "Expected pickup or miss"; exit 2 ;;
+  *) echo "Expected pickup, heldout or miss"; exit 2 ;;
 esac
-export DUPLEX_SIM=6 DUPLEX_RGBD=1 DUPLEX_CAMERA_STRIDE=1 CHECK_LAYOUTS=1
+export DUPLEX_SIM=6 DUPLEX_RGBD=1 DUPLEX_CAMERA_STRIDE=1
 depth_tree=$(mktemp -d ./dojo-depth.XXXXXX)
 launcher=$(mktemp ./rgbd-run.XXXXXX)
 trap 'rm -f "$launcher"; rm -rf "$depth_tree"' EXIT

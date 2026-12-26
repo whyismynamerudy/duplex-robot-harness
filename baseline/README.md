@@ -162,3 +162,43 @@ A second pickup with tracking inside the simulator loop produced 162/171
 observations and a final estimate of 115.81 mm against 112.53 mm. Each
 inline report matched rescoring that same capture. Coverage varied between
 captures even though the simulator reported the same final lift.
+
+### Five held-out layouts
+
+Run this in the provisioned Linux baseline directory. Allow about 14 GB.
+The launcher skips the scissors scene and records layouts 1–5. Set RUN to
+the parent directory of the five numbered RGBD_CAPTURE directories.
+
+```sh
+bash rgbd.sh heldout
+source sim6-env.sh
+RUN=results/rgbd/YOUR_RUN_ID
+for i in 1 2 3 4 5; do "$sim6/bin/python" score_rgbd.py "$RUN/$i" || exit 1; done
+"$sim6/bin/python" summarize_rgbd.py "$RUN"
+```
+
+Each layout fixture contains dispatch tick, source tick, action, pixel and
+millimetres from the original six-001 trace. Commands run sequentially at or
+after dispatch. Mid-motion lease cancellations cannot be reconstructed from
+these traces. Replayed trajectories differ from the live ones. For example,
+the second car stayed on the table here despite passing in the live run.
+All comparisons use fresh Isaac positions. The script ignores hints.
+
+The first move_xy sets the only mark. A failed mark counts as unknown for
+the full scoring interval, from dispatch through the last observation.
+Coverage counts non-null estimates, including drift. False highs count ticks
+at or above 100 mm when the object origin rose less than 100 mm from the
+source frame. This checks one component of pickup success. The maximum
+horizontal offset compares the tracked surface with the object origin, so
+object size and orientation contribute. For the outage test we mask the head
+for ten ticks from the first scripted upward move after the first close,
+even if the gripper has since opened. The scissors control retains tick 155.
+
+[Held-out results](results/heldout-rgbd.json) for the first offline batch
+show estimates on 437/2,048 ticks with all cameras versus 139/2,048 with
+head only. No layout had a final estimate. On the shovel, two estimates
+exceeded 100 mm despite an actual peak of 83.31 mm. The seashell track
+drifted up to 236 mm horizontally from the target origin and expired before
+a 105.54 mm lift. The clock's click neighborhood was entirely above the
+45 mm initialization limit. Keep these hints advisory until the tracker
+can reacquire the right object and handle taller targets.
