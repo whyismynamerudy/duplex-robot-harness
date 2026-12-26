@@ -769,3 +769,18 @@ four ticks before dispatch. Numeric estimates remain in the diagnostics.
 estimates were uncertain. The revised input read
 `lift uncertain; verify 100mm before done`. The replay follows recorded
 commands, so it cannot tell us whether a model would change its decision.
+
+## Live shovel pickup with uncertain readings withheld
+
+On December 26, 2026, [RoboDojo scored one success](evidence/shovel-hint-001/_result.json)
+on layout 1, seed 0. The shovel rose 100.15 mm in 47.76 seconds of
+episode time. The bridge sent 27 lift hints and recorded zero timeouts
+and zero reconnects. Of 28 dispatches, 27 completed before the simulator
+ended the episode during the final upward move.
+
+After an uncertain hint on ticket 13, the policy opened the gripper and
+later grasped again. Ticket 30 reported approximately 74 mm and requested
+a 40 mm rise. The simulator reached the goal during that move. A further
+10 mm proposal on ticket 31 never dispatched. The policy never called
+done. This single pickup does not establish the effect of the wording
+or update the six-layout benchmark.
