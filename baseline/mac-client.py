@@ -10,6 +10,13 @@ from rua import Policy, Skydive, VisionCallback
 from rua.serve import parsed_profile, decode_image
 
 class Diagnostic(Skydive):
+    def ask(self, ticket, text, im):
+        result = super().ask(ticket, text, im)
+        if ticket >= 0 and ' State: memory: lift ' in text:
+            hint = text.rsplit(' State: memory: ', 1)[1].split(' | ', 1)[0]
+            self.log('lift_sent', ticket=ticket, hint=hint)
+        return result
+
     def receive(self,event,at):
         if event['type']=='error':
             err=event.get('error',{})
@@ -54,6 +61,9 @@ def run(mode):
     if not host or host.startswith('-'):
         raise SystemExit('Set DUPLEX_HOST to your SSH destination')
     profile=parsed_profile(json.loads((root/'rua/examples/direct.json').read_text()))
+    lift = os.getenv('DUPLEX_LIFT') == '1'
+    if lift and mode != 'memory-one':
+        raise SystemExit('Lift advice requires memory-one')
     memory = mode in ('memory-one', 'memory-six')
     recovery = mode == 'offline-recovery' or memory
     if recovery and not getattr(Policy, 'supports_reply_drain', False):
@@ -76,7 +86,7 @@ def run(mode):
     if mode in ('live-six','memory-six'):
         cmd='bash batch-eagle.sh' + (' memory' if mode=='memory-six' else '')
     if mode=='memory-one':
-        cmd='bash batch-eagle.sh shovel'
+        cmd='bash batch-eagle.sh shovel-lift' if lift else 'bash batch-eagle.sh shovel'
     with tempfile.TemporaryDirectory(dir=root) as folder, socket.socket(socket.AF_UNIX) as listener:
         local=folder+'/s'
         listener.bind(local)

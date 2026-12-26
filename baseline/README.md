@@ -726,3 +726,19 @@ The shovel replay reproduced 75.48 mm final rise. At tick 65 it estimated
 had no current measurement. The policy saw an unknown lift and a request
 to verify before finishing. This exposes the uncertainty but cannot establish
 whether Skydive would seek a better view or continue the pickup.
+
+## Live shovel pickup with lift advice
+
+With the updated batch-eagle.sh on Eagle, `DUPLEX_LIFT=1 .mac/.venv/bin/python mac-client.py memory-one`
+uses Skydive quota for one shovel episode. The default memory-one mode
+still omits lift advice. The Mac logs the outgoing lift hint by ticket.
+
+The December 26 [official result](evidence/shovel-lift-001/_result.json)
+was a failure at 97.08 mm of object rise, 2.92 mm short. The episode lasted
+72.77 seconds with 35 dispatches, 33 completed actions, two failed actions
+and one timeout requiring one reconnect. The bridge sent 38 lift hints
+among 42 invitations. After another grasp, ticket 42 reported
+`lift ~136mm margin 13; 100mm uncertain` and Skydive requested finish.
+The numeric estimate exceeded the threshold even though the verdict
+withheld confirmation. One episode cannot isolate how the hint affected
+the decision. Keep this separate from the six-layout score.
