@@ -1,0 +1,16 @@
+bbde22435662434fa2a7adb9a4e9e78e unique observation intervals 96 p50/p90 ms 259 296
+467 decision  5
+688 decision  4
+878 decision  4
+None discard expired forecast 1
+965 decision  4
+1200 decision  1
+1400 decision  1
+None discard expired unclaimed 1
+1900 timeout expired source 1
+467 receipt completed 5
+688 receipt completed 4
+878 receipt completed 3
+965 receipt completed 4
+1200 receipt completed 1
+Shutdown True

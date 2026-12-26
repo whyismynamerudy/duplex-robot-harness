@@ -1,5 +1,5 @@
 """Single-environment reconstruction of RoboParty's general_pickup loop.
-Only observations and executor status go to the policy. No spatial memory.
+Optional spatial hints use camera frames, tool feedback and prior commands only.
 """
 import json, os, time
 from pathlib import Path
@@ -29,6 +29,12 @@ class Loop:
         self.times = {}
         self.actions = []
         self.driver = Driver(self,self.observe())
+        self.memory = None
+        if os.getenv('DUPLEX_SPATIAL') == '1':
+            if os.getenv('DUPLEX_TIMING_CHECK')!='1' or os.getenv('DUPLEX_LIVE'):
+                raise RuntimeError('Spatial prototype is restricted to offline timing probes')
+            from .spatial import SpatialMemory
+            self.memory = SpatialMemory()
 
     def observe(self):
         return parse_obs(self.env.get_obs(),self.steps,self.steps)
@@ -40,6 +46,24 @@ class Loop:
         for key,arm in s.arms.items():
             p = self.driver.grasp_pose(key)[:3,3]
             status.append(f"{key} xyz mm {np.rint(1000*p).astype(int).tolist()} grip {arm.gripper:.2f}")
+        if self.memory is not None:
+            m = self.memory
+            m.observe(s.seq,stamp,s.images['head'])
+            tools = []
+            progress = None
+            for key,arm in s.arms.items():
+                xyz = arm.flange[:3,3] + arm.flange[:3,0]*self.driver.rig.grasp_reach
+                x,y,z = np.rint(xyz*1000).astype(int)
+                tools.append(f'{key[0].upper()} {x},{y},{z} g{arm.gripper:.2f}')
+                if key == self.arm:
+                    holding = self.driver.grasped[key] and self.driver.squeezing(key)
+                    thresholds = self.driver.rig.gripper
+                    progress = m.grip(key,float(xyz[2]*1000),
+                                      holding and thresholds.closed < arm.gripper < thresholds.jammed)
+            hint = m.hint(stamp)
+            if progress is not None:
+                hint = f'tool dz {progress:+}mm since grasp? verify object | {hint}'
+            status = [f'{self.arm} {hint}', *tools]
         self.policy.submit(s.seq,dict(head=s.images['head'], left=s.images['left_wrist'],
             right=s.images['right_wrist'])," | ".join(status),captured=stamp)
 
@@ -66,6 +90,8 @@ class Loop:
         if name in ('open','close'):
             result=d.gripper(arm,name)
             return not result.refused and not result.halt,str(result)
+        if name=='move_xy' and self.memory is not None and self.memory.origin is None:
+            self.memory.mark(a.frame, a.xy, time.monotonic())
         pos=d.grasp_pose(arm)
         dst=pos[:3,3].copy()
         angles={}
@@ -102,7 +128,12 @@ class Loop:
                 self.current=a
                 self.actions.append(dict(action=a.name,frame=a.frame,step=self.steps))
                 try:
+                    if self.memory is not None and a.name=='open':
+                        self.memory.grip(self.arm,0,False)
                     ok,detail=self.execute(a)
+                    if self.memory is not None and a.name=='close' and ok:
+                        z = self.driver.grasp_pose(self.arm)[2,3]
+                        self.memory.grip(self.arm,float(z*1000),self.driver.carrying(self.arm))
                     status='completed' if ok else 'failed'
                 except Revoked:
                     status,detail='cancelled','motion lease expired'
@@ -149,10 +180,14 @@ def eval_one_episode(TASK_ENV,model_client):
             commands=iter([{'action':'left'},{'action':'move_z','mm':10},{'action':'done'}])
             with make_policy(lambda: VisionCallback(lambda *_:next(commands)),out) as policy:
                 loop=Loop(env,policy)
-                origin=loop.driver.grasp_pose('left')[:3,3].copy()
+                checked_arm='right' if loop.memory is not None else 'left'
+                origin=loop.driver.grasp_pose(checked_arm)[:3,3].copy()
                 reason=loop.run()
-                movement=(loop.driver.grasp_pose('left')[:3,3]-origin)*1000
+                movement=(loop.driver.grasp_pose(checked_arm)[:3,3]-origin)*1000
                 print('OFFLINE_MOTION',layout,reason,movement,loop.actions,flush=True)
+                if timing and loop.memory is not None:
+                    print('SPATIAL_EVENTS',json.dumps(loop.memory.events),flush=True)
+                    assert loop.memory.origin is not None
                 if timing:
                     # Exercises repeated commands, including intentionally expired ones.
                     assert reason=='done' and loop.actions[-1]['action']=='done'

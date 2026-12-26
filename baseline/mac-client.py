@@ -43,7 +43,7 @@ def run(mode):
         raise SystemExit('Set DUPLEX_HOST to your SSH destination')
     profile=parsed_profile(json.loads((root/'rua/examples/direct.json').read_text()))
     count=6 if mode=='live-six' else 1
-    if mode not in ('live-pickup','live-six','offline-timing'):
+    if mode not in ('live-pickup','live-six','offline-timing','offline-spatial'):
         profile=replace(profile,max_reconnects=0)
     print('Reconnect limit',profile.max_reconnects,'max frame age',profile.max_age,flush=True)
     commands=iter([{'action':'left'},{'action':'move_z','mm':10},{'action':'done'}])
@@ -52,9 +52,9 @@ def run(mode):
     cmd='python -u adapter/mac_link.py'
     if mode=='sim-check':
         cmd='DUPLEX_MOTION_CHECK=1 CHECK_LAYOUTS=1 bash baseline.sh --scene-check >logs/mac-scene.log 2>&1 && grep -q "SCENE_CHECK_PASS 0 " logs/mac-scene.log && grep -E "OFFLINE_MOTION|SCENE_CHECK_PASS" logs/mac-scene.log'
-    if mode=='offline-timing':
+    if mode in ('offline-timing','offline-spatial'):
         from offline_timing import TimingBackend
-        cmd='bash offline-timing.sh'
+        cmd='bash offline-timing.sh' + (' spatial' if mode=='offline-spatial' else '')
     if mode=='live-pickup':
         cmd='DUPLEX_LIVE=1 LIVE_LAYOUTS=1 bash baseline.sh >logs/mac-pickup.log 2>&1'
     if mode=='live-six':
@@ -69,8 +69,8 @@ def run(mode):
         try:
             for index in range(count):
                 print('Episode',index+1,'of',count,flush=True)
-                if mode=='offline-timing':
-                    backend=TimingBackend()
+                if mode in ('offline-timing','offline-spatial'):
+                    backend=TimingBackend(spatial=mode=='offline-spatial')
                 else:
                     backend=Diagnostic(use_codex_login=True) if live else VisionCallback(lambda *_:next(commands))
                 deadline=time.monotonic()+420
@@ -83,6 +83,13 @@ def run(mode):
                     while line:=reader.readline(8000000):
                         result=handle(p,json.loads(line))
                         conn.sendall(json.dumps(dict(value=result,stop=p.stop_event.is_set())).encode()+b'\n')
+            if mode=='offline-spatial':
+                journal=(root/'runs'/p.run_id/'events.jsonl').read_text()
+                entries=map(json.loads,journal.splitlines())
+                hints=[entry['status'] for entry in entries if entry['event']=='spatial_input']
+                if not any('px ' in hint or 'lost ' in hint for hint in hints):
+                    raise RuntimeError('No spatial evidence reached the policy')
+                print('Spatial prompts',len(hints),flush=True)
             status=ssh.wait(timeout=80)
             if mode=='live-pickup' and status==0:
                 subprocess.run(['ssh',host,f'cat ~/projects/duplex-robot-harness/results/live/{p.run_id}/episode.json'],check=True)
@@ -93,5 +100,5 @@ def run(mode):
                 ssh.wait()
 if __name__=='__main__':
     cli=argparse.ArgumentParser()
-    cli.add_argument('mode',choices=['offline-check','live-check','sim-check','live-pickup','live-six','offline-timing'])
+    cli.add_argument('mode',choices=['offline-check','live-check','sim-check','live-pickup','live-six','offline-timing','offline-spatial'])
     sys.exit(run(cli.parse_args().mode))

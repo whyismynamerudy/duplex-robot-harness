@@ -1,0 +1,50 @@
+[
+  {
+    "layout": 0,
+    "xy": [
+      492,
+      213
+    ],
+    "source_tick": 32
+  },
+  {
+    "layout": 1,
+    "xy": [
+      479,
+      226
+    ],
+    "source_tick": 36
+  },
+  {
+    "layout": 2,
+    "xy": [
+      249,
+      198
+    ],
+    "source_tick": 44
+  },
+  {
+    "layout": 3,
+    "xy": [
+      479,
+      229
+    ],
+    "source_tick": 28
+  },
+  {
+    "layout": 4,
+    "xy": [
+      459,
+      274
+    ],
+    "source_tick": 32
+  },
+  {
+    "layout": 5,
+    "xy": [
+      521,
+      247
+    ],
+    "source_tick": 32
+  }
+]

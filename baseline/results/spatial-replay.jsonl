@@ -1,0 +1,7 @@
+{"layout": 0, "frames": 271, "tracked_frames": 238, "matched": 4, "events": ["marked", "confirmed", "lost"], "controlled_probe": "pass"}
+{"layout": 1, "frames": 111, "tracked_frames": 74, "matched": 3, "events": ["marked", "confirmed", "lost"], "controlled_probe": "pass"}
+{"layout": 2, "frames": 384, "tracked_frames": 339, "matched": 31, "events": ["marked", "confirmed", "lost", "reacquired", "lost"], "controlled_probe": "pass"}
+{"layout": 3, "frames": 631, "tracked_frames": 602, "matched": 3, "events": ["marked", "confirmed", "lost"], "controlled_probe": "pass"}
+{"layout": 4, "frames": 582, "tracked_frames": 549, "matched": 71, "events": ["marked", "confirmed", "lost", "reacquired", "lost", "reacquired", "lost", "reacquired", "lost"], "controlled_probe": "pass"}
+{"layout": 5, "frames": 636, "tracked_frames": 603, "matched": 6, "events": ["marked", "confirmed", "lost"], "controlled_probe": "pass"}
+{"samples": 2405, "median_ms": 0.48, "p90_ms": 0.51}

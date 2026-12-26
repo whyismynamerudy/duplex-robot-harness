@@ -9,7 +9,8 @@ from rua import Backend, Command
 class TimingBackend(Backend):
     streaming = True
 
-    def __init__(self):
+    def __init__(self, spatial=False):
+        self.spatial = spatial
         super().__init__()
         self.delays = [467, 688, 878, 965] * 4 + [1200, 1400, 1900]
         self.attempt = 0
@@ -46,11 +47,16 @@ class TimingBackend(Backend):
     def ask(self, ticket, text, im):
         if ticket < 0:
             return
+        if self.spatial:
+            self.log('spatial_input',ticket=ticket,status=text.rsplit(' State: ',1)[-1].split('. Source pixels')[0])
         idx = self.attempt
         self.attempt += 1
         delay = self.delays[idx] if idx < len(self.delays) else 467
         if idx == 0:
-            payload = dict(action='left')
+            payload = dict(action='right' if self.spatial else 'left')
+        elif self.spatial and idx == 1:
+            # Replay the first layout's recorded click as a fixture only.
+            payload = dict(action='move_xy', x=492, y=213)
         elif idx < len(self.delays):
             payload = dict(action='move_z', mm=10 if idx % 2 else -10)
         else:
