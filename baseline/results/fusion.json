@@ -1,0 +1,285 @@
+{
+  "pose": [
+    {
+      "ticks": 171,
+      "available": 164,
+      "both": 143,
+      "mean_center_weight": 0.1603,
+      "mae_mm": {
+        "depth": 0.72786,
+        "center": 0.95572,
+        "equal": 0.83687,
+        "fusion": 0.75304
+      },
+      "observable_high": 1,
+      "unknown_high": 0,
+      "false_high": {
+        "depth": 24,
+        "center": 25,
+        "equal": 24,
+        "fusion": 24,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "layout": "0"
+    },
+    {
+      "ticks": 67,
+      "available": 61,
+      "both": 61,
+      "mean_center_weight": 0.5546,
+      "mae_mm": {
+        "depth": 7.33888,
+        "center": 9.03895,
+        "equal": 8.10096,
+        "fusion": 8.77538
+      },
+      "observable_high": 0,
+      "unknown_high": 0,
+      "false_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "layout": "1"
+    },
+    {
+      "ticks": 320,
+      "available": 294,
+      "both": 290,
+      "mean_center_weight": 0.3949,
+      "mae_mm": {
+        "depth": 5.38632,
+        "center": 5.30171,
+        "equal": 5.32872,
+        "fusion": 5.50379
+      },
+      "observable_high": 0,
+      "unknown_high": 0,
+      "false_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "layout": "2"
+    },
+    {
+      "ticks": 144,
+      "available": 40,
+      "both": 38,
+      "mean_center_weight": 0.8548,
+      "mae_mm": {
+        "depth": 18.37982,
+        "center": 18.23132,
+        "equal": 18.29832,
+        "fusion": 18.01807
+      },
+      "observable_high": 0,
+      "unknown_high": 0,
+      "false_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "layout": "5"
+    }
+  ],
+  "original": [
+    {
+      "ticks": 67,
+      "available": 61,
+      "both": 61,
+      "mean_center_weight": 0.5628,
+      "mae_mm": {
+        "depth": 5.98527,
+        "center": 7.72224,
+        "equal": 6.76602,
+        "fusion": 7.47037
+      },
+      "observable_high": 0,
+      "unknown_high": 0,
+      "false_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "layout": "1"
+    },
+    {
+      "ticks": 310,
+      "available": 271,
+      "both": 266,
+      "mean_center_weight": 0.3781,
+      "mae_mm": {
+        "depth": 3.60006,
+        "center": 4.11364,
+        "equal": 3.45243,
+        "fusion": 3.5441
+      },
+      "observable_high": 1,
+      "unknown_high": 0,
+      "false_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "missed_high": {
+        "depth": 1,
+        "center": 1,
+        "equal": 1,
+        "fusion": 1,
+        "guarded": 1,
+        "equal_guarded": 1
+      },
+      "layout": "2"
+    },
+    {
+      "ticks": 573,
+      "available": 526,
+      "both": 427,
+      "mean_center_weight": 0.5561,
+      "mae_mm": {
+        "depth": 7.69828,
+        "center": 3.77472,
+        "equal": 4.85611,
+        "fusion": 4.54125
+      },
+      "observable_high": 0,
+      "unknown_high": 0,
+      "false_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "layout": "3"
+    },
+    {
+      "ticks": 530,
+      "available": 503,
+      "both": 455,
+      "mean_center_weight": 0.2974,
+      "mae_mm": {
+        "depth": 3.56158,
+        "center": 3.03063,
+        "equal": 3.2234,
+        "fusion": 3.38857
+      },
+      "observable_high": 0,
+      "unknown_high": 0,
+      "false_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "layout": "4"
+    },
+    {
+      "ticks": 568,
+      "available": 379,
+      "both": 275,
+      "mean_center_weight": 0.4795,
+      "mae_mm": {
+        "depth": 29.76053,
+        "center": 30.0981,
+        "equal": 23.49382,
+        "fusion": 26.10789
+      },
+      "observable_high": 0,
+      "unknown_high": 0,
+      "false_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "center": 0,
+        "equal": 0,
+        "fusion": 0,
+        "guarded": 0,
+        "equal_guarded": 0
+      },
+      "layout": "5"
+    }
+  ]
+}

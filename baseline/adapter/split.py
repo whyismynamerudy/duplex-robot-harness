@@ -34,6 +34,7 @@ class SplitTrack(MapTrack):
         clouds = [self.clouds[key] for key in self.sources]
         lift = self.vertical.measure(clouds) if self.vertical else None
         pose = row.pop('pose')
+        row['residual_mm'] = pose['residual_mm'] if pose else None
         row['rotation_xyzw'] = pose['relative_xyzw'] if pose else None
         row['surface_mm'] = row['lift_mm']
         row['lift_mm'] = lift

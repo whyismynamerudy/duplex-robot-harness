@@ -468,3 +468,48 @@ alone still did slightly better (5.16 versus 5.36 mm). The center method
 produced 25 premature threshold ticks on scissors versus 24 for depth,
 and both missed one seashell threshold tick. These reused recordings
 measure tracking only. They do not establish improved autonomous pickup.
+
+### Confidence-aware lift fusion
+
+[FusionTrack](adapter/fusion.py) weights independent depth shift and map
+center lift by inverse squared error scales. Depth loses weight when the
+height profile changes, cameras disagree or only one camera has support.
+Map weight decreases with registration residual and sparse multi-camera
+voxel support. Support is read before the current frame updates the map.
+These scales are heuristics. The two channels share segmentation errors.
+
+The reported lift stays separate from the 100 mm decision. The margin is
+the weighted mean of the two scales plus half the gap between estimates,
+with a 3 mm minimum. With depth alone it uses the depth scale and the
+same minimum. A confirmation requires lift minus margin to reach 100 mm.
+Missing evidence produces an unknown verdict. The margin is uncalibrated
+and should not be used as a safety guarantee.
+
+Run after the center scorer on the provisioned Linux host. Outputs are
+fusion/tracks.json and fusion/metrics.json in each capture folder.
+
+```sh
+source sim6-env.sh
+OPENBLAS_NUM_THREADS=1 "$sim6/bin/python" score_fusion.py results/rgbd/YOUR_RUN_ID/1
+"$sim6/bin/python" -m unittest discover
+```
+
+[Paired results](results/fusion.json) reuse four pose variants and five
+original recordings. The scorer checks rotation, input estimates and
+availability on each tick. Mean absolute lift errors in mm are weighted
+by observed ticks. All methods use depth alone on the 283 ticks without
+a center estimate and abstain on the same 451 unknown ticks.
+
+| Recordings | Observed | Depth | Center | Weighted | Equal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pose variants | 559 | 5.16 | 5.36 | 5.36 | 5.24 |
+| Original layouts | 1,740 | 10.61 | 9.48 | 8.85 | 8.29 |
+| Combined | 2,299 | 9.29 | 8.48 | 8.00 | 7.55 |
+
+Both blends crossed early on 24 ticks in one scissors episode. Applying
+the margin to the weighted estimate removed all 24. A follow-up comparison
+applied that same margin to the equal blend with identical verdict counts.
+Only two ticks actually reached the target. Both guarded methods confirmed
+the scissors and missed the seashell, just as both raw blends did on those
+two ticks. Test the equal blend and margin on new pickups before relying
+on them. No live policy behavior changed.
