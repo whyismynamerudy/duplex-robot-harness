@@ -319,3 +319,55 @@ It returned no pose on any of the 95 ticks with at least 15° of actual rotation
 The seashell turned nearly 169° and the visible patch did not reliably identify
 orientation. Do not use these results as evidence of dependable pose recovery
 or of better autonomous pickup success. Keep the estimator experimental.
+
+### Persistent multi-view geometry
+
+[MapTrack](adapter/object_map.py) maintains one map per marked object during
+offline replay. Camera points are transformed back to the object's original
+axes about the estimated anchor. The map stores up to 4,096 cells at 3 mm
+resolution. Each cell records local XYZ, observation count, last update tick
+and camera bits (head 1, left wrist 2, right wrist 4). Only fits supported
+by at least two cameras with residual at most 5 mm can write. A new cell
+needs evidence on two distinct accepted ticks at most three ticks apart.
+A single source can contribute a cell within a multi-camera fit.
+
+The original patch remains available. The tracker also fits visible points
+into the accumulated geometry, compares both fits against the map and
+penalizes abrupt turns. The current estimate is produced before integrating
+the current observations. Rejected fits leave memory intact. The map persists
+through occlusions and can be saved and reloaded with ObjectMap.load.
+The snapshot stores confirmed geometry only. It does not restore pending
+votes, a motion history or an automatic identity match across episodes.
+
+Run from the provisioned Linux project directory using the four recording
+folders from the pose experiment. Each replay starts empty and writes
+mapping/object_map.npz, mapping/map_tracks.json and mapping/map_metrics.json
+under the recording folder. Simulator labels are read only after prediction.
+
+```sh
+source sim6-env.sh
+export OPENBLAS_NUM_THREADS=1
+RUN=results/rgbd/YOUR_RUN_ID
+for i in 0 1 2 5; do "$sim6/bin/python" score_map.py "$RUN/$i" || exit 1; done
+"$sim6/bin/python" -m unittest discover
+```
+
+[Results](results/object-maps.json) reuse the four earlier recordings.
+The original one-patch estimator returned 491/702 poses. The new matcher
+with a frozen map returned 529, and enabling writes returned 532. On the
+529 ticks shared by the frozen and updating variants, angular error averaged
+37.2° and 26.0° respectively. Mean lift error increased from 4.89 to 6.24 mm.
+These figures weight each paired tick equally. The new matcher accounts
+for most of the increase in availability.
+
+| Object | Frozen / updating rotation error on common ticks | Initial / final cells | Cells seen by multiple cameras |
+| --- | ---: | ---: | ---: |
+| Scissors | 6.05° / 7.77° | 306 / 541 | 345 |
+| Shovel | 1.05° / 1.33° | 648 / 3,002 | 2,261 |
+| Seashell | 64.77° / 43.37° | 88 / 595 | 309 |
+| Clock | 4.18° / 2.86° | 485 / 646 | 140 |
+
+The seashell accounts for most of the angular improvement. Neither map
+variant recovered a pose during the clock's 95 ticks beyond 15° of rotation.
+A growing map can absorb registration errors. Cell count measures stored
+geometry, not reconstruction accuracy. This experiment stays offline.

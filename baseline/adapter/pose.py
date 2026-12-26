@@ -77,13 +77,16 @@ class PoseTrack(SurfaceTrack):
         self.rotation = np.eye(3)
         self.translation = np.zeros(3)
 
+    def register(self,observed):
+        return align(self.reference,observed,self.rotation,self.translation)
+
     def update(self,tick,views):
         row = super().update(tick,views)
         row['pose'] = None
         if not self.sources:
             return row
         observed = sample(np.vstack([self.clouds[k] for k in self.sources]))
-        fit = align(self.reference,observed,self.rotation,self.translation)
+        fit = self.register(observed)
         if fit is None:
             return row
         residual,r,t = fit

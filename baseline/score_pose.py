@@ -8,8 +8,9 @@ from adapter.pose import PoseTrack
 from adapter.rgbd import View
 
 
-def predict(folder,mark):
+def predict(folder,mark,tracker=PoseTrack,save_map=None):
     rows = []
+    track = None
     for path in sorted(folder.glob('*.npz')):
         tick = int(path.stem)
         if tick < mark['frame']:
@@ -19,7 +20,7 @@ def predict(folder,mark):
                      for k in ('head','left_wrist','right_wrist')}
         if tick == mark['frame']:
             try:
-                track = PoseTrack(tick,views['head'],mark['xy'])
+                track = tracker(tick,views['head'],mark['xy'])
             except ValueError as exc:
                 print('Rejected mark',exc)
                 track = None
@@ -27,6 +28,8 @@ def predict(folder,mark):
         row = track.update(tick,views) if track else dict(tick=tick,lift_mm=None,pose=None)
         if tick >= mark['step']:
             rows.append(row)
+    if save_map and track is not None:
+        track.model.save(save_map)
     return rows
 
 
