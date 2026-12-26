@@ -742,3 +742,30 @@ among 42 invitations. After another grasp, ticket 42 reported
 The numeric estimate exceeded the threshold even though the verdict
 withheld confirmation. One episode cannot isolate how the hint affected
 the decision. Keep this separate from the six-layout score.
+
+## Withholding uncertain lift readings
+
+For lift-enabled runs, the policy sees an estimated rise only for a clear
+below-target reading or a supported lift. If below, the hint asks for more
+lift only if the object is held. If uncertain, unconfirmed or unknown, the
+hint withholds the estimate, margin and patch Z and asks for verification
+before `done`. The 100 mm number is the task goal. Tool coordinates stay
+visible. This changes the wording only. The estimator, action interface,
+permission to finish and official scoring are unchanged.
+
+Run `bash rgbd.sh shovel-lift` on Eagle for an offline Isaac replay of
+[the second shovel trace](fixtures/shovel-lift.json). It unsets live access
+and the Mac socket. Use `source sim6-env.sh` and then
+`OPENBLAS_NUM_THREADS=1 "$sim6/bin/python" score_lift.py results/rgbd/YOUR_RUN_ID`
+with the directory printed after RGBD_CAPTURE. The scorer verifies all 35
+recorded dispatches, including two expected failures, and checks the
+policy messages against a second pass over the recorded camera frames.
+The important input is the source frame of the final decision (232),
+four ticks before dispatch. Numeric estimates remain in the diagnostics.
+
+[Replay results](results/shovel-hint.json) show 97.08 mm final lift and
+50 withheld readings in 212 post-click ticks. The replay estimated about
+132 mm at the finish input, versus 136 mm in the live journal. Both
+estimates were uncertain. The revised input read
+`lift uncertain; verify 100mm before done`. The replay follows recorded
+commands, so it cannot tell us whether a model would change its decision.

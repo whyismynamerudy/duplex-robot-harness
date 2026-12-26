@@ -47,16 +47,23 @@ def score(folder):
         if [(a['action'],a['step']) for a in load('actions.json')] != [
                 (a['name'],a['step']) for a in load('commands.json')]:
             raise ValueError('command timing changed')
-        if any(a['status']!='completed' for a in load('actions.json')):
-            raise ValueError('incomplete scripted replay')
+        if [a['status'] for a in load('actions.json')] != [
+                a.get('expected','completed') for a in load('commands.json')]:
+            raise ValueError('scripted action outcomes changed')
     evidence = LiftEvidence()
     predictions = {}
+    withheld = 0
     for key in sorted(hints,key=int):
         if int(key) <= mark['step']:
             continue
         row = hints[key]
         if inline:
             evidence.latest = row
+            if row['verdict'] in ('unknown','uncertain','unconfirmed'):
+                withheld += 1
+                expected = f"memory: lift {row['verdict']}; verify 100mm before done"
+                if messages[key].split(' | ')[0] != expected or ' | xyz ' in messages[key]:
+                    raise ValueError(f'unsafe lift disclosure at {key}')
             if evidence.hint() not in messages[key]:
                 raise ValueError(f'hint missing from policy input at {key}')
         predictions[key] = row
@@ -73,7 +80,11 @@ def score(folder):
         premature += call and actual<100
         hits += call and actual>=100
         unknown += data['verdict']=='unknown'
-    return dict(inline=inline, ticks=len(predictions), unknown=unknown,
+    finish = next((str(a['frame']) for a in load('commands.json') if a['name']=='done'),None)
+    return dict(withheld=withheld if inline else None,
+                finish_input=messages[finish] if inline and finish else None,
+                finish_estimate=predictions[finish] if inline and finish else None,
+                inline=inline, ticks=len(predictions), unknown=unknown,
                 actual_high=high, supported=supported, false_high=premature,
                 true_high=hits, final_truth_mm=round(actual,2), final=data,
                 final_message=messages[key] if inline else None)

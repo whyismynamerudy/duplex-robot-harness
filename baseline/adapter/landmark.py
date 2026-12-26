@@ -58,7 +58,13 @@ class Landmark:
         xyz = ','.join(map(str,np.rint(m.center*1000).astype(int)))
         age = m.tick-m.last_seen
         if self.lift:
-            position = f'lost {age}t' if age else f'xyz {xyz}'
+            data = m.evidence.latest
+            if age:
+                position = f'lost {age}t'
+            elif not data or data['verdict'] not in ('below', 'supported'):
+                position = 'xy ' + xyz.rsplit(',', 1)[0]
+            else:
+                position = f'xyz {xyz}'
             return f'memory: {m.evidence.hint()} | {position}'
         if age:
             return f'memory: lost {age} ticks; last xyz mm {xyz}'

@@ -124,7 +124,8 @@ def capture(env, loop_type, root):
     if shovel:
         if layout != 1:
             raise ValueError('expected shovel layout')
-        rows = json.loads((root / 'fixtures/shovel-recovery.json').read_text())
+        fixture = 'shovel-lift.json' if os.getenv('DUPLEX_SHOVEL_LIFT') == '1' else 'shovel-recovery.json'
+        rows = json.loads((root / 'fixtures' / fixture).read_text())
     elif heldout or (variants and layout != 0):
         trace = json.loads((root / 'fixtures' / f'layout-{layout}.json').read_text())
         rows = [dict(step=t, frame=f, name=n, xy=xy, mm=mm) for t,f,n,xy,mm in trace]

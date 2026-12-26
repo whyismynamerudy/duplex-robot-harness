@@ -1,0 +1,25 @@
+{
+    "withheld": 50,
+    "finish_input": "memory: lift uncertain; verify 100mm before done | arm right | L -300,-207,922 g1.00 | R 275,-313,972 g0.02",
+    "finish_estimate": {
+        "tick": 232,
+        "lift_mm": 131.755,
+        "margin_mm": 9.506,
+        "verdict": "uncertain"
+    },
+    "inline": true,
+    "ticks": 212,
+    "unknown": 21,
+    "actual_high": 0,
+    "supported": 0,
+    "false_high": 0,
+    "true_high": 0,
+    "final_truth_mm": 97.08,
+    "final": {
+        "tick": 236,
+        "lift_mm": 135.62,
+        "margin_mm": 17.475,
+        "verdict": "uncertain"
+    },
+    "final_message": "memory: lift uncertain; verify 100mm before done | arm right | L -300,-207,922 g1.00 | R 275,-312,972 g0.01"
+}

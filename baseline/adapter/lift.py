@@ -39,10 +39,14 @@ class LiftEvidence:
 
     def hint(self):
         data = self.latest
-        if not data or data['lift_mm'] is None:
-            return 'lift unknown; verify 100mm before done'
-        verdict = 'below 100mm' if data['verdict']=='below' else '100mm ' + data['verdict']
-        return f"lift ~{round(data['lift_mm'])}mm margin {round(data['margin_mm'])}; {verdict}"
+        # Keep weak estimates for diagnostics only. The goal is not a reading.
+        verdict = data['verdict'] if data else 'unknown'
+        if verdict not in ('below', 'supported'):
+            return f'lift {verdict}; verify 100mm before done'
+        estimate = round(data['lift_mm'])
+        if verdict == 'below':
+            return f'lift ~{estimate}mm; if held lift to 100mm before done'
+        return f"lift ~{estimate}mm margin {round(data['margin_mm'])}; 100mm supported"
 
 
 class LiftTrack(EqualFusionTrack):

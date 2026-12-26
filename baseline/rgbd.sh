@@ -2,17 +2,18 @@
 # Offline only. Keep upstream RGB configuration intact.
 set -euo pipefail
 cd "$(dirname "$0")"
-unset DUPLEX_SHOVEL DUPLEX_LIFT DUPLEX_LANDMARK DUPLEX_SOCKET DUPLEX_LIVE DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_MISS DUPLEX_HELDOUT DUPLEX_VARIANTS DUPLEX_VALIDATE DUPLEX_EXTEND
+unset DUPLEX_SHOVEL_LIFT DUPLEX_SHOVEL DUPLEX_LIFT DUPLEX_LANDMARK DUPLEX_SOCKET DUPLEX_LIVE DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_MISS DUPLEX_HELDOUT DUPLEX_VARIANTS DUPLEX_VALIDATE DUPLEX_EXTEND
 export CHECK_LAYOUTS=1
 case "${1:-pickup}" in
   pickup) ;;
+  shovel-lift) export DUPLEX_SHOVEL_LIFT=1 DUPLEX_SHOVEL=1 DUPLEX_LANDMARK=1 DUPLEX_LIFT=1 ;;
   shovel) export DUPLEX_SHOVEL=1 DUPLEX_LANDMARK=1 DUPLEX_LIFT=1 ;;
   extend) export DUPLEX_EXTEND=1 DUPLEX_VALIDATE=1 CHECK_LAYOUTS=2 ;;
   validate) export DUPLEX_VALIDATE=1 CHECK_LAYOUTS=5 ;;
   fresh) export CHECK_LAYOUTS=4 ;;
   heldout) export DUPLEX_HELDOUT=1 CHECK_LAYOUTS=6 ;;
   miss) export DUPLEX_MISS=1 ;;
-  *) echo "Expected shovel, pickup, validate, extend, fresh, heldout or miss"; exit 2 ;;
+  *) echo "Expected shovel-lift, shovel, pickup, validate, extend, fresh, heldout or miss"; exit 2 ;;
 esac
 export DUPLEX_SIM=6 DUPLEX_RGBD=1 DUPLEX_CAMERA_STRIDE=1
 depth_tree=$(mktemp -d ./dojo-depth.XXXXXX)
@@ -21,7 +22,7 @@ trap 'rm -f "$launcher"; rm -rf "$depth_tree"' EXIT
 tar -C dojo6 --exclude=.git --exclude=eval_result -cf - . | tar -C "$depth_tree" -xf -
 sed -i 's/^    depth: false/    depth: true/' "$depth_tree/env_cfg/arx_x5.yml"
 sed -i 's/^    # /    /' "$depth_tree/env_cfg/camera/camera_config.yml"
-if [[ ${1:-} == shovel ]]; then
+if [[ ${DUPLEX_SHOVEL:-} == 1 ]]; then
     manager="$depth_tree/env/seed_manager/seed_manager.py"
     sed -i 's/^        all_layout_ids = list(range(len(matching_files)))$/        all_layout_ids = [1]/' "$manager"
     grep -Fxq '        all_layout_ids = [1]' "$manager"
