@@ -8,6 +8,7 @@ host=${DUPLEX_HOST:-}
 if [[ -z $host && -f ../.local/ssh-host ]]; then host=$(cat ../.local/ssh-host); fi
 [[ -n $host && $host != -* ]] || { echo "Set DUPLEX_HOST"; exit 1; }
 ssh "$host" 'cd ~/projects/duplex-robot-harness/rua && git archive 31199fc2e7154d96ed7731cc0c96e826104120c1 rua service examples/direct.json LICENSE NOTICE' | tar xf - -C rua
+patch -d rua -p1 < ../rua-recovery.patch
 export UV_CACHE_DIR=$PWD/uv-cache
 uv venv --allow-existing --python python3 .venv
 uv pip install numpy pillow

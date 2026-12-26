@@ -34,6 +34,18 @@ def handle(p,r):
     if op=='feedback': return p.feedback(r['key'],r['status'],r['detail'],endpoint_ok=r['ok'])
     raise ValueError(op)
 
+def check_memory_session(journal):
+    entries = [json.loads(line) for line in journal.splitlines()]
+    events = [entry['event'] for entry in entries]
+    print('Memory session finished', events.count('dispatch'), 'dispatches',
+          events.count('timeout'), 'timeouts', flush=True)
+    if 'dispatch' not in events:
+        raise RuntimeError('No actions dispatched, stopping before next session')
+    for entry in entries:
+        if entry['event'] == 'limit' and entry.get('why') in ('connection', 'stale clicks', 'idle'):
+            raise RuntimeError(f"Stopping before next session after {entry['why']} limit")
+
+
 def run(mode):
     if sys.platform!='darwin': raise SystemExit('Requires native macOS')
     host=os.getenv('DUPLEX_HOST')
@@ -42,8 +54,11 @@ def run(mode):
     if not host or host.startswith('-'):
         raise SystemExit('Set DUPLEX_HOST to your SSH destination')
     profile=parsed_profile(json.loads((root/'rua/examples/direct.json').read_text()))
+    recovery = mode in ('offline-recovery', 'memory-six')
+    if recovery and not getattr(Policy, 'supports_reply_drain', False):
+        raise SystemExit('Run mac-setup.sh to install the RUA recovery patch')
     count=6 if mode in ('live-six','memory-six') else 1
-    if mode not in ('live-pickup','live-six','memory-six','offline-timing','offline-spatial'):
+    if mode not in ('live-pickup','live-six','memory-six','offline-timing','offline-spatial','offline-recovery'):
         profile=replace(profile,max_reconnects=0)
     print('Reconnect limit',profile.max_reconnects,'max frame age',profile.max_age,flush=True)
     commands=iter([{'action':'left'},{'action':'move_z','mm':10},{'action':'done'}])
@@ -52,7 +67,7 @@ def run(mode):
     cmd='python -u adapter/mac_link.py'
     if mode=='sim-check':
         cmd='DUPLEX_MOTION_CHECK=1 CHECK_LAYOUTS=1 bash baseline.sh --scene-check >logs/mac-scene.log 2>&1 && grep -q "SCENE_CHECK_PASS 0 " logs/mac-scene.log && grep -E "OFFLINE_MOTION|SCENE_CHECK_PASS" logs/mac-scene.log'
-    if mode in ('offline-timing','offline-spatial'):
+    if mode in ('offline-timing','offline-spatial','offline-recovery'):
         from offline_timing import TimingBackend
         cmd='bash offline-timing.sh' + (' spatial' if mode=='offline-spatial' else '')
     if mode=='live-pickup':
@@ -69,10 +84,12 @@ def run(mode):
         try:
             for index in range(count):
                 print('Episode',index+1,'of',count,flush=True)
-                if mode in ('offline-timing','offline-spatial'):
-                    backend=TimingBackend(spatial=mode=='offline-spatial')
+                if mode in ('offline-timing','offline-spatial','offline-recovery'):
+                    backend=TimingBackend(spatial=mode=='offline-spatial', recovery=mode=='offline-recovery')
                 else:
                     backend=Diagnostic(use_codex_login=True) if live else VisionCallback(lambda *_:next(commands))
+                if recovery:
+                    backend.reply_drain_seconds = 1.0
                 deadline=time.monotonic()+420
                 while ssh.poll() is None and time.monotonic()<deadline:
                     try: conn,_=listener.accept(); break
@@ -92,11 +109,10 @@ def run(mode):
                         conn.sendall(json.dumps(dict(value=result,stop=p.stop_event.is_set())).encode()+b'\n')
                 if mode=='memory-six':
                     journal=(root/'runs'/p.run_id/'events.jsonl').read_text()
-                    events=[json.loads(line)['event'] for line in journal.splitlines()]
-                    print('Memory session finished',events.count('dispatch'),'dispatches',
-                          events.count('timeout'),'timeouts',flush=True)
-                    if 'dispatch' not in events:
-                        raise RuntimeError('No actions dispatched, stopping before next session')
+                    check_memory_session(journal)
+            if mode=='offline-recovery':
+                from offline_timing import verify_recovery
+                verify_recovery(root/'runs'/p.run_id/'events.jsonl')
             if mode=='offline-spatial':
                 journal=(root/'runs'/p.run_id/'events.jsonl').read_text()
                 entries=map(json.loads,journal.splitlines())
@@ -114,5 +130,5 @@ def run(mode):
                 ssh.wait()
 if __name__=='__main__':
     cli=argparse.ArgumentParser()
-    cli.add_argument('mode',choices=['offline-check','live-check','sim-check','live-pickup','live-six','memory-six','offline-timing','offline-spatial'])
+    cli.add_argument('mode',choices=['offline-check','live-check','sim-check','live-pickup','live-six','memory-six','offline-timing','offline-spatial','offline-recovery'])
     sys.exit(run(cli.parse_args().mode))

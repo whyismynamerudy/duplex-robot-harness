@@ -1,0 +1,64 @@
+--- a/rua/policy.py
++++ b/rua/policy.py
+@@ -527,2 +527,4 @@
+             self.log("shutdown", actions=self.actions)
++
++    supports_reply_drain = True
+
+@@ -530,2 +532,5 @@
+         link = self.backend
++        # Duplex harness extension, disabled for stock RUA clients.
++        drain = getattr(link, "reply_drain_seconds", 0.0)
++        idle_cancels = 0
+         reconnects = 0
+@@ -583,2 +588,3 @@
+                     self.active = True
++                    idle_cancels = 0
+                     idle_start = None
+@@ -661,2 +667,7 @@
+                 self.phase = phase
++                if drain and waiting and (self.round_gen != seen or phase != "READY"):
++                    # Never hand an unanswered request to a new READY round.
++                    self.log("reconnect", reason="lost reply boundary")
++                    link.dead.set()
++                    continue
+                 if self.round_gen != seen:
+@@ -804,6 +815,11 @@
+             ):
+-                self.log("timeout", ticket=self.ticket, reason="expired source")
+-                self.log("reconnect", reason="expired streaming request")
+-                link.dead.set()
+-                continue
++                if not waiting.get("expired"):
++                    waiting["expired"] = True
++                    self.log("timeout", ticket=self.ticket, reason="expired source")
++                # Keep the old ticket exclusively for discarding one late reply.
++                # No new invitation or extension of the action lease.
++                if now >= waiting["anchor"].captured + self.profile.max_age + drain:
++                    self.log("reconnect", reason="expired streaming request")
++                    link.dead.set()
++                    continue
+             if phase == "READY" and now - settle > self.profile.inference_timeout:
+@@ -893,3 +909,7 @@
+                 expiry = anchor.captured + self.profile.max_age
+-                if time.monotonic() + 0.04 >= expiry:
++                if waiting.get("expired") and drain:
++                    self.log("drained", ticket=self.ticket)
++                # A stop may revoke an active move even during a late forecast.
++                stop_only = drain and self.executing and hit[0] == "cancel"
++                if not stop_only and time.monotonic() + 0.04 >= expiry:
+                     self.log(
+@@ -914,3 +934,9 @@
+                     )
++                    if drain and not self.executing:
++                        idle_cancels += 1
++                        if idle_cancels >= 8:
++                            self.log("reconnect", reason="repeated idle cancels")
++                            link.dead.set()
+                     self._invalidate("model cancel")
++                    waiting = None
+                     self.round_gen += 1
+@@ -934,2 +960,3 @@
+                 self.actions += 1
++                idle_cancels = 0
+                 failures = 0

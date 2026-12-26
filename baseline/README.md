@@ -610,3 +610,46 @@ run also uses depth to derive memory and reformats the arm status. One trial
 per scene cannot isolate a causal effect of the memory text. The policy
 received no object-lift or task-completion estimate. Episode wall time
 totaled 499 seconds excluding setup. This does not measure account billing.
+
+## Offline connection recovery
+
+The first memory run's 11 timeout events all say `expired source`. The
+client received text acknowledgements, then closed each stream when the
+source image reached 1.8 seconds. The logs cannot tell us how many replies
+would have arrived later or how often the service went silent.
+
+Run `bash mac-setup.sh` to apply [the policy patch](rua-recovery.patch) to
+the pinned Mac checkout. Only `memory-six` and `offline-recovery` opt in.
+The stock timing and live baseline modes retain immediate expiry resets.
+
+- Keep one outstanding invitation. At 1.8 seconds the motion proposal expires.
+  Keep streaming for up to one additional second to consume and discard a
+  late reply before asking again. A cancel can still revoke active motion.
+  A silent stream or lost request boundary forces a reset. The two-reconnect
+  cap and four consecutive stale reply limit remain in force.
+- Reset after eight idle cancels without an intervening accepted decision.
+  Motion cancellations are excluded. These thresholds are initial choices.
+- Stop the memory batch before another model session after a connection,
+  idle or stale reply limit, or zero dispatches. Replaying the six archived
+  journals flagged the three connection-limited sessions.
+- This assumes one distinct response per invitation. RUA assigns tickets
+  locally. The test cannot rule out an additional distinct unsolicited
+  command from the real service after a fresh invitation.
+
+From this directory, run `.mac/.venv/bin/python check-recovery.py` for local
+policy tests. Run `.mac/.venv/bin/python mac-client.py offline-recovery`
+with the timing probe's Eagle setup to exercise the SSH bridge and Isaac Sim.
+It uses a scripted backend and no model credentials. Monitor Eagle with
+`tmux ls` and the printed log under `~/projects/duplex-robot-harness/logs/`.
+The Mac journal is under `.mac/runs/<session>/events.jsonl`.
+
+The test sends four 1.9-second +40 mm commands interleaved with fresh
+±10 mm moves, drops one reply and sends eight idle cancels. It requires
+all four late commands to be discarded, no ticket reassignment, exactly
+two resets (silence and idle cancels), and completed receipts for arm
+selection, four moves and finish. This tests recovery on a simulated arm.
+It cannot establish live reply latency, quota savings or pickup success.
+
+On December 26, 2026, both offline runs on Eagle layout 0 completed the
+script (82 and 80 simulation ticks). Both journals passed the checks above.
+Four local policy regressions and 49 Eagle adapter tests passed as well.
