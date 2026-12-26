@@ -20,7 +20,7 @@ for path in root.glob('*/episode.json'):
         events = []
         for line in journal.read_text().splitlines():
             event = json.loads(line)
-            if event['event'] not in ('reset','connected','decision','timeout','limit','shutdown'):
+            if event['event'] not in ('reset','connected','decision','timeout','limit','shutdown','model_cancel'):
                 continue
             events.append({k:event[k] for k in ('event','t','goal','id','actions','delay_ms','why') if k in event})
             if event['event']=='reset':
@@ -43,6 +43,10 @@ for path in root.glob('*/episode.json'):
         holds=ep['holds'], policy_actions=events[-1]['actions'], actions=len(ep['actions']), completed=statuses['completed'],
         cancelled=statuses['cancelled'], failed=statuses['failed'], unfinished=statuses[None],
         reconnects=counts['connected']-1, timeouts=counts['timeout'], end=ep['end'], limit=next((x['why'] for x in events if x['event']=='limit'),''), run_id=path.parent.name))
+    if 'memory' in ep:
+        memory = ep['memory']
+        rows[-1].update(marked=bool(memory['mark']), visible=memory['visible'],
+                        observed=memory['observed'], model_cancels=counts['model_cancel'])
 rows.sort(key=lambda r:r['layout'])
 assert [r['layout'] for r in rows]==list(range(6))
 assert abs(sum(r['passed'] for r in rows)/6-official['success_rate'])<0.001
@@ -57,5 +61,8 @@ summary = dict(passed=sum(r['passed'] for r in rows), total=len(rows),
     median_wall_s=statistics.median(r['wall_s'] for r in rows),
     totals={k:sum(r[k] for r in rows) for k in ('wall_s','steps','holds','policy_actions','actions','completed','failed','cancelled','unfinished','reconnects','timeouts')},
     decision_ms=distribution(decisions),frame_to_execution_ms=distribution(latency))
+if 'marked' in rows[0]:
+    summary['memory'] = {key:sum(r[key] for r in rows)
+                         for key in ('marked','visible','observed','model_cancels')}
 (root/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
 print(json.dumps(summary,indent=2))

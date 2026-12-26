@@ -28,6 +28,10 @@ class Loop:
             raise ValueError('DUPLEX_CAMERA_STRIDE must be positive')
         self.times = {}
         self.actions = []
+        self.landmark = None
+        if os.getenv('DUPLEX_LANDMARK') == '1':
+            from .landmark import Landmark
+            self.landmark = Landmark()
         self.driver = Driver(self,self.observe())
         self.memory = None
         self.surface_hint = None
@@ -38,7 +42,11 @@ class Loop:
             self.memory = SpatialMemory()
 
     def observe(self):
-        return parse_obs(self.env.get_obs(),self.steps,self.steps)
+        raw = self.env.get_obs()
+        snap = parse_obs(raw,self.steps,self.steps)
+        if self.landmark:
+            self.landmark.observe(snap.seq,snap.images,raw['vision'],cameras_for(snap))
+        return snap
 
     def publish(self,s):
         stamp = time.monotonic()
@@ -65,6 +73,11 @@ class Loop:
             if progress is not None:
                 hint = f'tool dz {progress:+}mm since grasp? verify object | {hint}'
             status = [f'{self.arm} {hint}', *tools]
+        if self.landmark:
+            status = [self.landmark.hint(), f'arm {self.arm}']
+            for key,arm in s.arms.items():
+                xyz = np.rint(self.driver.grasp_pose(key)[:3,3]*1000).astype(int)
+                status.append(f'{key[0].upper()} {xyz[0]},{xyz[1]},{xyz[2]} g{arm.gripper:.2f}')
         if self.surface_hint:
             status.insert(0, self.surface_hint)
         self.policy.submit(s.seq,dict(head=s.images['head'], left=s.images['left_wrist'],
@@ -93,6 +106,8 @@ class Loop:
         if name in ('open','close'):
             result=d.gripper(arm,name)
             return not result.refused and not result.halt,str(result)
+        if name=='move_xy' and self.landmark:
+            self.landmark.mark(a.frame,a.xy)
         if name=='move_xy' and self.memory is not None and self.memory.origin is None:
             self.memory.mark(a.frame, a.xy, time.monotonic())
         pos=d.grasp_pose(arm)
@@ -231,5 +246,7 @@ def eval_one_episode(TASK_ENV,model_client):
         final=float(lm.get_instance_pose(inst_name=target,env_idx=0)[0][2])
         result=dict(layout=layout,seed=0,camera_stride=loop.camera_stride,end=reason,steps=loop.steps,holds=loop.holds,wall_s=elapsed,
                     passed=bool(env.success[0]),final_lift_mm=1000*(final-initial),actions=loop.actions)
+        if loop.landmark:
+            result['memory'] = loop.landmark.summary()
         (output/policy.run_id).mkdir(parents=True,exist_ok=True)
         (output/policy.run_id/'episode.json').write_text(json.dumps(result,indent=2))

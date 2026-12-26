@@ -1,0 +1,7 @@
+layout,target,passed,lift_mm,wall_s,steps,holds,policy_actions,actions,completed,cancelled,failed,unfinished,reconnects,timeouts,end,limit,marked,visible,observed,model_cancels
+0,mint green scissors,True,100.17883777618408,24.991786174941808,90,36,20,20,20,0,0,0,0,0,environment ended,,True,54,62,0
+1,lavender plastic shovel,False,91.07524156570435,110.81499794498086,408,303,34,31,29,2,0,0,2,3,backend stopped,connection,True,130,386,67
+2,conch shell,False,86.15809679031372,47.409307345049456,161,75,31,30,27,1,2,0,0,0,done,,True,126,139,0
+3,white toy car,False,0.0,42.23615687619895,148,83,23,22,20,1,1,0,2,3,backend stopped,connection,True,113,116,1
+4,blue race toy car,False,-5.9604644775390625e-05,147.688252229942,525,241,80,74,62,3,9,0,2,2,backend stopped,action budget,True,503,503,2
+5,mint green alarm clock,False,-30.28053045272827,126.00202378397807,437,188,66,57,48,0,9,0,2,3,backend stopped,connection,True,393,411,3

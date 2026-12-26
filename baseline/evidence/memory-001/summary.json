@@ -1,0 +1,35 @@
+{
+  "passed": 1,
+  "total": 6,
+  "median_lift_mm": 43.07904839515686,
+  "median_wall_s": 79.11215264501516,
+  "totals": {
+    "wall_s": 499.14252435509115,
+    "steps": 1769,
+    "holds": 926,
+    "policy_actions": 254,
+    "actions": 234,
+    "completed": 206,
+    "failed": 21,
+    "cancelled": 7,
+    "unfinished": 0,
+    "reconnects": 8,
+    "timeouts": 11
+  },
+  "decision_ms": {
+    "n": 254,
+    "p50": 500.105,
+    "p90": 902.6690000000001
+  },
+  "frame_to_execution_ms": {
+    "n": 217,
+    "p50": 1074.0778390318155,
+    "p90": 1570.6369253341109
+  },
+  "memory": {
+    "marked": 6,
+    "visible": 1319,
+    "observed": 1617,
+    "model_cancels": 73
+  }
+}

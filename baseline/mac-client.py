@@ -42,12 +42,12 @@ def run(mode):
     if not host or host.startswith('-'):
         raise SystemExit('Set DUPLEX_HOST to your SSH destination')
     profile=parsed_profile(json.loads((root/'rua/examples/direct.json').read_text()))
-    count=6 if mode=='live-six' else 1
-    if mode not in ('live-pickup','live-six','offline-timing','offline-spatial'):
+    count=6 if mode in ('live-six','memory-six') else 1
+    if mode not in ('live-pickup','live-six','memory-six','offline-timing','offline-spatial'):
         profile=replace(profile,max_reconnects=0)
     print('Reconnect limit',profile.max_reconnects,'max frame age',profile.max_age,flush=True)
     commands=iter([{'action':'left'},{'action':'move_z','mm':10},{'action':'done'}])
-    live=mode in ('live-check','live-pickup','live-six')
+    live=mode in ('live-check','live-pickup','live-six','memory-six')
     remote='/tmp/duplex-'+secrets.token_hex(12)
     cmd='python -u adapter/mac_link.py'
     if mode=='sim-check':
@@ -57,8 +57,8 @@ def run(mode):
         cmd='bash offline-timing.sh' + (' spatial' if mode=='offline-spatial' else '')
     if mode=='live-pickup':
         cmd='DUPLEX_LIVE=1 LIVE_LAYOUTS=1 bash baseline.sh >logs/mac-pickup.log 2>&1'
-    if mode=='live-six':
-        cmd='bash batch-eagle.sh'
+    if mode in ('live-six','memory-six'):
+        cmd='bash batch-eagle.sh' + (' memory' if mode=='memory-six' else '')
     with tempfile.TemporaryDirectory(dir=root) as folder, socket.socket(socket.AF_UNIX) as listener:
         local=folder+'/s'
         listener.bind(local)
@@ -81,8 +81,22 @@ def run(mode):
                 with conn, conn.makefile('rb') as reader, Policy(profile,backend,output=root/'runs',lookahead=backend.streaming) as p:
                     conn.settimeout(45)
                     while line:=reader.readline(8000000):
-                        result=handle(p,json.loads(line))
+                        request=json.loads(line)
+                        if mode=='memory-six' and request['op']=='observe':
+                            state=request['status']
+                            if not state.startswith('memory:') or len(state)>120:
+                                raise RuntimeError('invalid memory payload')
+                            if request['seq'] % 30 == 0:
+                                print('Memory',request['seq'],state,flush=True)
+                        result=handle(p,request)
                         conn.sendall(json.dumps(dict(value=result,stop=p.stop_event.is_set())).encode()+b'\n')
+                if mode=='memory-six':
+                    journal=(root/'runs'/p.run_id/'events.jsonl').read_text()
+                    events=[json.loads(line)['event'] for line in journal.splitlines()]
+                    print('Memory session finished',events.count('dispatch'),'dispatches',
+                          events.count('timeout'),'timeouts',flush=True)
+                    if 'dispatch' not in events:
+                        raise RuntimeError('No actions dispatched, stopping before next session')
             if mode=='offline-spatial':
                 journal=(root/'runs'/p.run_id/'events.jsonl').read_text()
                 entries=map(json.loads,journal.splitlines())
@@ -100,5 +114,5 @@ def run(mode):
                 ssh.wait()
 if __name__=='__main__':
     cli=argparse.ArgumentParser()
-    cli.add_argument('mode',choices=['offline-check','live-check','sim-check','live-pickup','live-six','offline-timing','offline-spatial'])
+    cli.add_argument('mode',choices=['offline-check','live-check','sim-check','live-pickup','live-six','memory-six','offline-timing','offline-spatial'])
     sys.exit(run(cli.parse_args().mode))

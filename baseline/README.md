@@ -569,3 +569,44 @@ no early calls. The controller reported the last upward command as failed
 for both extended runs and all three initial scissors runs. A partial
 motion can still raise an object. Use measured heights to evaluate the
 estimator, and keep this verdict advisory.
+
+### Live Skydive with spatial memory only
+
+The Mac launcher mode `memory-six` uses live account quota. It runs the six
+seed-zero general_pickup layouts with the direct action profile. Stage
+memory-six.sh, batch-eagle.sh and the adapter on the simulator host first.
+The Mac needs the existing local client and authorized login. The following
+live command is separate from all offline tests.
+
+```sh
+.mac/.venv/bin/python mac-client.py memory-six > .mac/memory-run.log 2>&1
+python3 collect-six.py .mac/memory-run.log .mac/memory-run
+```
+
+The simulator uses a temporary depth-enabled tree. The [landmark](adapter/landmark.py)
+binds the first valid move_xy to the corresponding buffered head frame.
+If initialization fails, the previous click remains a pixel hint until a
+later valid mark. Accepted marks use three calibrated RGB-D views for
+surface tracking on Eagle. The Mac receives RGB, arm state, and a compact
+text state describing the patch's world XYZ in mm. Movement means more than
+15 mm from the initial point. After loss, the last estimate is labeled with
+age in simulator ticks. The status is limited to 120 characters. No lift
+estimate, grasp or success verdict, accumulated object map, or reward labels
+are supplied. A visible patch is not evidence of correct target identity.
+The launcher stops before the next session if a policy dispatches no action.
+
+[Official score](evidence/memory-001/_result.json) · [Episodes](evidence/memory-001/episodes.csv) · [Summary](evidence/memory-001/summary.json)
+
+The first memory batch passed 1/6. Scissors reached 100.18 mm. The shovel,
+white car and clock exhausted the reconnect allowance. Skydive requested
+finish at 86.16 mm on the conch. The blue car exhausted 80 policy actions.
+The tracker marked all six scenes and reported a visible patch on 1,319 of
+1,617 post-mark observations. The journal recorded 11 expired sources and
+eight successful reconnects. The 73 model cancellation events include 67 on
+the shovel and are distinct from seven cancelled dispatched motions.
+
+The earlier 2/6 batch had a different camera stride and lease check. This
+run also uses depth to derive memory and reformats the arm status. One trial
+per scene cannot isolate a causal effect of the memory text. The policy
+received no object-lift or task-completion estimate. Episode wall time
+totaled 499 seconds excluding setup. This does not measure account billing.

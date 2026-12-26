@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${DUPLEX_SOCKET:?Requires Mac bridge}"
+[[ ${DUPLEX_LIVE:-} == 1 && ${LIVE_LAYOUTS:-} == 6 ]]
+unset DUPLEX_RGBD DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_SCENE_CHECK
+export DUPLEX_LANDMARK=1 DUPLEX_SIM=6 DUPLEX_CAMERA_STRIDE=1
+tree=$(mktemp -d ./dojo-depth.XXXXXX)
+launcher=$(mktemp ./rgbd-run.XXXXXX)
+trap 'rm -f "$launcher"; rm -rf "$tree"' EXIT
+tar -C dojo6 --exclude=.git --exclude=eval_result -cf - . | tar -C "$tree" -xf -
+ln -s "$PWD/dojo6/eval_result" "$tree/eval_result"
+sed -i 's/^    depth: false/    depth: true/' "$tree/env_cfg/arx_x5.yml"
+sed -i 's/^    # /    /' "$tree/env_cfg/camera/camera_config.yml"
+export DUPLEX_DEPTH_TREE="${tree#./}"
+sed 's|tree=dojo6;|tree=$DUPLEX_DEPTH_TREE; export PYTHONPATH="$PWD/$tree:$PYTHONPATH";|' baseline.sh > "$launcher"
+grep -q 'tree=$DUPLEX_DEPTH_TREE' "$launcher"
+bash "$launcher"
