@@ -419,3 +419,52 @@ replays improved, while both shovel replays and the two cars got worse.
 The independent channel still reported 24 premature threshold ticks on
 scissors and missed the original seashell crossing on one tick. The
 split tracker remains an offline option, with no change to live behavior.
+
+### Lift from the reconstructed center
+
+[CenterTrack](adapter/center.py) reads the persistent object map before
+integrating the current observation. In the original coordinate frame it
+takes the midpoint of the 5th and 95th percentile bounds along each axis.
+It sets the lower vertical bound to the known tabletop because the initial
+object is assumed to rest there. Each occupied voxel contributes once.
+This approximates the center of the observed geometry. Missing parts and
+an offset simulator origin can both contribute to position error.
+
+The tracker transforms that point with the current rigid fit and subtracts
+the same point's original height. Revising the reference point alone cannot
+produce lift on a stationary object. Previous depth-only lift remains
+available as depth_lift_mm and is the fallback when geometry or pose is
+unavailable. Without accepted observations the result remains unknown.
+This is an experimental offline estimator and leaves the live policy alone.
+
+Replay a recorded scene after running the split scorer in the same folder.
+
+```sh
+source sim6-env.sh
+export OPENBLAS_NUM_THREADS=1
+SCENE=results/rgbd/YOUR_RUN_ID/1
+"$sim6/bin/python" score_split.py "$SCENE"
+"$sim6/bin/python" score_center.py "$SCENE"
+"$sim6/bin/python" -m unittest discover
+```
+
+[The scorer](score_center.py) writes center/tracks.json before reading
+labels. It verifies identical rotation, independent depth estimates, and
+lift availability against the prior split run. It also transforms the
+old fixed anchor through the very same pose as a control. Both rigid
+methods use independent depth shift on fallback ticks. Only ticks with
+a valid center contribute to the 3D distance comparison. Threshold counts
+use available ticks and a 100 mm target.
+
+[Nine offline replays](results/center.json) produced 2,016 center estimates,
+283 depth fallbacks and 451 unknowns. Across the 2,299 observable ticks,
+mean absolute lift error was 9.29 mm with depth only, 9.17 mm with the
+fixed anchor and 8.48 mm with the reconstructed center. The mean 3D
+distance to Isaac's origin fell from 34.81 to 27.07 mm on the 2,016
+paired poses. These means weight ticks equally, so longer runs count more.
+
+The main improvement came from the cars. On the four pose variants, depth
+alone still did slightly better (5.16 versus 5.36 mm). The center method
+produced 25 premature threshold ticks on scissors versus 24 for depth,
+and both missed one seashell threshold tick. These reused recordings
+measure tracking only. They do not establish improved autonomous pickup.

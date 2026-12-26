@@ -1,0 +1,231 @@
+{
+  "pose": [
+    {
+      "ticks": 171,
+      "available": 164,
+      "center_ticks": 143,
+      "mae_mm": {
+        "depth": 0.7279,
+        "anchor": 0.8198,
+        "center": 0.9557
+      },
+      "mean_origin_distance_mm": {
+        "anchor": 54.258,
+        "center": 59.86
+      },
+      "false_high": {
+        "depth": 24,
+        "anchor": 24,
+        "center": 25
+      },
+      "missed_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "layout": "0"
+    },
+    {
+      "ticks": 67,
+      "available": 61,
+      "center_ticks": 61,
+      "mae_mm": {
+        "depth": 7.3389,
+        "anchor": 6.3441,
+        "center": 9.0389
+      },
+      "mean_origin_distance_mm": {
+        "anchor": 57.551,
+        "center": 72.836
+      },
+      "false_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "layout": "1"
+    },
+    {
+      "ticks": 320,
+      "available": 294,
+      "center_ticks": 290,
+      "mae_mm": {
+        "depth": 5.3863,
+        "anchor": 7.4127,
+        "center": 5.3017
+      },
+      "mean_origin_distance_mm": {
+        "anchor": 23.177,
+        "center": 17.033
+      },
+      "false_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "layout": "2"
+    },
+    {
+      "ticks": 144,
+      "available": 40,
+      "center_ticks": 38,
+      "mae_mm": {
+        "depth": 18.3798,
+        "anchor": 18.0728,
+        "center": 18.2313
+      },
+      "mean_origin_distance_mm": {
+        "anchor": 38.687,
+        "center": 38.947
+      },
+      "false_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "layout": "5"
+    }
+  ],
+  "original": [
+    {
+      "ticks": 67,
+      "available": 61,
+      "center_ticks": 61,
+      "mae_mm": {
+        "depth": 5.9853,
+        "anchor": 4.2012,
+        "center": 7.7222
+      },
+      "mean_origin_distance_mm": {
+        "anchor": 44.62,
+        "center": 66.867
+      },
+      "false_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "layout": "1"
+    },
+    {
+      "ticks": 310,
+      "available": 271,
+      "center_ticks": 266,
+      "mae_mm": {
+        "depth": 3.6001,
+        "anchor": 5.8322,
+        "center": 4.1136
+      },
+      "mean_origin_distance_mm": {
+        "anchor": 22.96,
+        "center": 13.524
+      },
+      "false_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "missed_high": {
+        "depth": 1,
+        "anchor": 1,
+        "center": 1
+      },
+      "layout": "2"
+    },
+    {
+      "ticks": 573,
+      "available": 526,
+      "center_ticks": 427,
+      "mae_mm": {
+        "depth": 7.6983,
+        "anchor": 5.4752,
+        "center": 3.7747
+      },
+      "mean_origin_distance_mm": {
+        "anchor": 36.452,
+        "center": 15.729
+      },
+      "false_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "layout": "3"
+    },
+    {
+      "ticks": 530,
+      "available": 503,
+      "center_ticks": 455,
+      "mae_mm": {
+        "depth": 3.5616,
+        "anchor": 2.783,
+        "center": 3.0306
+      },
+      "mean_origin_distance_mm": {
+        "anchor": 25.333,
+        "center": 12.873
+      },
+      "false_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "layout": "4"
+    },
+    {
+      "ticks": 568,
+      "available": 379,
+      "center_ticks": 275,
+      "mae_mm": {
+        "depth": 29.7605,
+        "anchor": 30.4437,
+        "center": 30.0981
+      },
+      "mean_origin_distance_mm": {
+        "anchor": 53.833,
+        "center": 54.215
+      },
+      "false_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "missed_high": {
+        "depth": 0,
+        "anchor": 0,
+        "center": 0
+      },
+      "layout": "5"
+    }
+  ]
+}
