@@ -53,7 +53,7 @@ class SurfaceTrack:
         self.center = initial
         self.origin = self.center.copy()
 
-    def candidate(self, view):
+    def candidate(self, view, *, with_points=False):
         # Project a search volume around the last world position. The crop
         # moves with the wrist. Positive range is along negative camera Z.
         x,y,z = (self.center-view.pose[:3,3]) @ view.pose[:3,:3]
@@ -113,20 +113,23 @@ class SurfaceTrack:
             if distance > radius*.94 or np.linalg.norm(center[:2]-self.center[:2])>lateral:
                 continue
             cost = distance - .009*np.log(min(len(cloud),500))
-            options.append((cost,center))
+            options.append((cost,center,cloud))
         if not options:
             return None
         options.sort(key=lambda item:item[0])
         if len(options)>1 and options[1][0]-options[0][0]<.006 and np.linalg.norm(
                 options[1][1]-options[0][1])>.05:
             return None
-        return options[0][1]
+        return options[0][1:] if with_points else options[0][1]
 
     def update(self, tick, views):
         if tick <= self.tick:
             raise ValueError('out of order frame')
         self.tick = tick
-        hits = {k:p for k,v in views.items() if (p := self.candidate(v)) is not None}
+        segments = {k:p for k,v in views.items()
+                    if (p := self.candidate(v,with_points=True)) is not None}
+        self.clouds = {k:p[1] for k,p in segments.items()}
+        hits = {k:p[0] for k,p in segments.items()}
         conflict = any(np.linalg.norm(a-b) > .06 or abs(a[2]-b[2]) > .02
                        for a,b in combinations(hits.values(),2))
         age = tick-self.last_seen

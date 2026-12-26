@@ -1,0 +1,102 @@
+[
+  {
+    "surface_all_mae_mm": 0.65,
+    "pose_with_fallback_mae_mm": 0.74,
+    "ticks": 171,
+    "surface_ticks": 164,
+    "pose_ticks": 115,
+    "surface_mae_mm": 0.62,
+    "pose_mae_mm": 0.74,
+    "angle_mae_deg": 3.57,
+    "max_rotation_deg": 33.62,
+    "rotated_ticks": 68,
+    "rotated_pose_ticks": 47,
+    "rotated_angle_mae_deg": 4.7,
+    "rotated_surface_mae_mm": 1.15,
+    "rotated_pose_mae_mm": 1.51,
+    "final_truth_mm": 112.81,
+    "final_surface_mm": 114.7,
+    "final_pose_mm": 115.13,
+    "variant": [
+      0,
+      -4,
+      3,
+      6
+    ]
+  },
+  {
+    "surface_all_mae_mm": 11.52,
+    "pose_with_fallback_mae_mm": 6.35,
+    "ticks": 67,
+    "surface_ticks": 61,
+    "pose_ticks": 61,
+    "surface_mae_mm": 11.52,
+    "pose_mae_mm": 6.35,
+    "angle_mae_deg": 1.28,
+    "max_rotation_deg": 43.0,
+    "rotated_ticks": 33,
+    "rotated_pose_ticks": 27,
+    "rotated_angle_mae_deg": 2.07,
+    "rotated_surface_mae_mm": 17.48,
+    "rotated_pose_mae_mm": 11.84,
+    "final_truth_mm": 74.03,
+    "final_surface_mm": null,
+    "final_pose_mm": null,
+    "variant": [
+      1,
+      7,
+      -6,
+      -12
+    ]
+  },
+  {
+    "surface_all_mae_mm": 5.21,
+    "pose_with_fallback_mae_mm": 5.77,
+    "ticks": 320,
+    "surface_ticks": 294,
+    "pose_ticks": 293,
+    "surface_mae_mm": 5.21,
+    "pose_mae_mm": 5.77,
+    "angle_mae_deg": 63.72,
+    "max_rotation_deg": 168.95,
+    "rotated_ticks": 260,
+    "rotated_pose_ticks": 258,
+    "rotated_angle_mae_deg": 69.24,
+    "rotated_surface_mae_mm": 5.63,
+    "rotated_pose_mae_mm": 6.48,
+    "final_truth_mm": -1.27,
+    "final_surface_mm": -6.09,
+    "final_pose_mm": 14.14,
+    "variant": [
+      2,
+      4,
+      -4,
+      15
+    ]
+  },
+  {
+    "surface_all_mae_mm": 19.48,
+    "pose_with_fallback_mae_mm": 15.29,
+    "ticks": 144,
+    "surface_ticks": 40,
+    "pose_ticks": 22,
+    "surface_mae_mm": 14.62,
+    "pose_mae_mm": 7.0,
+    "angle_mae_deg": 77.34,
+    "max_rotation_deg": 136.37,
+    "rotated_ticks": 95,
+    "rotated_pose_ticks": 0,
+    "rotated_angle_mae_deg": null,
+    "rotated_surface_mae_mm": null,
+    "rotated_pose_mae_mm": null,
+    "final_truth_mm": -7.29,
+    "final_surface_mm": null,
+    "final_pose_mm": null,
+    "variant": [
+      5,
+      -9,
+      7,
+      -18
+    ]
+  }
+]

@@ -2,13 +2,14 @@
 # Offline only. Keep upstream RGB configuration intact.
 set -euo pipefail
 cd "$(dirname "$0")"
-unset DUPLEX_SOCKET DUPLEX_LIVE DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_MISS DUPLEX_HELDOUT
+unset DUPLEX_SOCKET DUPLEX_LIVE DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_MISS DUPLEX_HELDOUT DUPLEX_VARIANTS
 export CHECK_LAYOUTS=1
 case "${1:-pickup}" in
   pickup) ;;
+  fresh) export CHECK_LAYOUTS=4 ;;
   heldout) export DUPLEX_HELDOUT=1 CHECK_LAYOUTS=6 ;;
   miss) export DUPLEX_MISS=1 ;;
-  *) echo "Expected pickup, heldout or miss"; exit 2 ;;
+  *) echo "Expected pickup, fresh, heldout or miss"; exit 2 ;;
 esac
 export DUPLEX_SIM=6 DUPLEX_RGBD=1 DUPLEX_CAMERA_STRIDE=1
 depth_tree=$(mktemp -d ./dojo-depth.XXXXXX)
@@ -17,6 +18,12 @@ trap 'rm -f "$launcher"; rm -rf "$depth_tree"' EXIT
 tar -C dojo6 --exclude=.git --exclude=eval_result -cf - . | tar -C "$depth_tree" -xf -
 sed -i 's/^    depth: false/    depth: true/' "$depth_tree/env_cfg/arx_x5.yml"
 sed -i 's/^    # /    /' "$depth_tree/env_cfg/camera/camera_config.yml"
+if [[ ${1:-} == fresh ]]; then
+    export DUPLEX_VARIANTS="$PWD/$depth_tree/variants"
+    python3 fresh_layouts.py "$DUPLEX_VARIANTS"
+    sed -i 's/^        layout_dir = Path(ASSETS_PATH, "Eval_Layout".*/        layout_dir = Path(os.environ["DUPLEX_VARIANTS"])/' "$depth_tree/env/seed_manager/seed_manager.py"
+    grep -q DUPLEX_VARIANTS "$depth_tree/env/seed_manager/seed_manager.py"
+fi
 export DUPLEX_DEPTH_TREE="${depth_tree#./}"
 sed 's|tree=dojo6;|tree=$DUPLEX_DEPTH_TREE; export PYTHONPATH="$PWD/$tree:$PYTHONPATH";|' baseline.sh > "$launcher"
 grep -q 'tree=$DUPLEX_DEPTH_TREE' "$launcher"

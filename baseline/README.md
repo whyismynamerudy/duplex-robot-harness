@@ -254,3 +254,68 @@ versus 112.53 and 0 mm. During pickup the surface estimate crossed 100 mm
 before the object origin did on 24 ticks. Keep lift advisory. A surface can
 move vertically with object rotation, even without a corresponding change in
 the object's center height.
+
+### Rotation-aware pose experiment
+
+[PoseTrack](adapter/pose.py) estimates rotation relative to the first marked
+head frame and the world position of an approximate interior point. The
+reference is a segmented patch, with no CAD model or object labels. Its
+horizontal anchor is the patch median. Vertical position starts halfway
+between the table and the patch's 95th-percentile height, assuming a resting
+object. This anchor can be offset from the object's actual origin.
+
+On every accepted surface observation, combine the supporting camera
+segments and sample a 3 mm voxel grid. Trimmed iterative closest points
+aligns the fixed reference to the observations using a previous-pose start
+and a recentered start. Each iteration solves a rigid least-squares fit with
+proper rotation. Reject fits with weak support, nearly collinear matches,
+large residuals or an anchor too far from the tracked surface. A small
+residual alone cannot disambiguate a symmetric shape or a partial view.
+
+The offline policy still receives surface hints during capture. Scoring
+runs the pose estimator causally after capture and checks that its underlying
+surface estimates match those hints. It writes pose_tracks.json before
+opening Isaac positions and orientation labels. Rotations in predictions
+are XYZW relative to the marked frame in world axes. Labels use Isaac WXYZ.
+Angular error is the shortest rotation between estimated and measured
+relative rotations. Neither estimator receives labels or layout parameters.
+
+On a provisioned Eagle checkout, run the following commands with RUN set
+to the parent of the four RGBD_CAPTURE paths. Requires SciPy, OpenCV and
+NumPy in the simulator environment.
+
+```sh
+bash rgbd.sh fresh
+source sim6-env.sh
+RUN=results/rgbd/YOUR_RUN_ID
+for i in 0 1 2 5; do "$sim6/bin/python" score_pose.py "$RUN/$i" || exit 1; done
+"$sim6/bin/python" -m unittest discover
+```
+
+[Fresh layouts](fresh_layouts.py) perturb the original target by 3–9 mm
+per horizontal axis and 6–18 degrees of yaw. They reuse object assets,
+distractors, cameras, and command traces. The clock trace includes commands
+before tick 180 to focus on the initial tip and roll. The launcher overrides
+the seed directory only in the temporary simulator copy. These are custom
+scene variants and do not count as official benchmark trials.
+
+[First fresh-scene results](results/fresh-pose.json) compare mean absolute
+lift error only on ticks where both methods returned an estimate.
+
+| Target | Paired ticks | Surface mm | Rigid mm | Mean angular error |
+| --- | ---: | ---: | ---: | ---: |
+| Scissors | 115/171 | 0.62 | 0.74 | 3.57° |
+| Shovel | 61/67 | 11.52 | 6.35 | 1.28° |
+| Seashell | 293/320 | 5.21 | 5.77 | 63.72° |
+| Clock | 22/144 | 14.62 | 7.00 | 77.34° |
+
+Across 491 paired ticks, lift error averaged about 5.34 mm for the surface
+and 4.72 mm for the rigid fit. Falling back to the surface on the 68 extra
+ticks available gives about 5.04 mm across 559 ticks versus 5.58 mm for
+surface alone. Neither method reported a lift for the remaining 143 ticks.
+
+The clock fit drifted while the object was still near its initial orientation.
+It returned no pose on any of the 95 ticks with at least 15° of actual rotation.
+The seashell turned nearly 169° and the visible patch did not reliably identify
+orientation. Do not use these results as evidence of dependable pose recovery
+or of better autonomous pickup success. Keep the estimator experimental.

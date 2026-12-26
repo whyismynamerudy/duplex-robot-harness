@@ -31,19 +31,27 @@ class Script:
 
 def capture(env, loop_type, root):
     layout = int(env.env_seeds[0])
+    variants = os.getenv('DUPLEX_VARIANTS')
     heldout = os.getenv('DUPLEX_HELDOUT') == '1'
-    if env.num_envs != 1 or layout not in range(6 if heldout else 1):
+    if env.num_envs != 1 or layout not in range(4 if variants else 6 if heldout else 1):
         raise ValueError('unexpected pickup layout')
     if heldout and layout == 0:
         env.success[0] = False
         env.is_episode_end()
         return
     out = root / 'results' / 'rgbd' / os.environ['ROBODOJO_RUN_ID']
-    if heldout:
+    if variants:
+        from pathlib import Path
+        params = json.loads((Path(variants)/'variants.json').read_text())[layout]
+        layout = params[0]
+    if heldout or variants:
         out = out / str(layout)
     out.mkdir(parents=True)
     print('RGBD_CAPTURE', out, flush=True)
+    if variants:
+        (out/'variant.json').write_text(json.dumps(params))
     truth = {}
+    rotations = {}
     lm = env.reward_manager.func_parser.layout_manager
     target = lm.get_instance_name(label='target', env_idx=0)
 
@@ -90,16 +98,20 @@ def capture(env, loop_type, root):
                 hints[self.steps] = self.track.update(self.steps,self.views)
                 self.surface_hint = hints[self.steps]["hint"]
             np.savez(out / f'{self.steps:04}.npz', **arrays)
-            xyz = lm.get_instance_pose(inst_name=target, env_idx=0)[0]
+            xyz, quat = lm.get_instance_pose(inst_name=target, env_idx=0)
+            rotations[self.steps] = [float(v) for v in quat]
             truth[self.steps] = [float(v) for v in xyz[:3]]
             return snap
 
     env.step_lim = 1500
-    if heldout:
+    if heldout or (variants and layout != 0):
         trace = json.loads((root / 'fixtures' / f'layout-{layout}.json').read_text())
         rows = [dict(step=t, frame=f, name=n, xy=xy, mm=mm) for t,f,n,xy,mm in trace]
     else:
         rows = json.loads((root / 'fixtures/pickup.json').read_text())
+    if variants and layout == 5:
+        # Capture the initial tip and roll, omitting later repeated attempts.
+        rows = [a for a in rows if a['step'] < 180]
     (out / 'commands.json').write_text(json.dumps(rows))
     if os.getenv('DUPLEX_MISS') == '1':
         # Negative control. Hold instead of closing, then execute the same lift.
@@ -111,6 +123,7 @@ def capture(env, loop_type, root):
     if loop.steps not in truth:
         loop.observe()
     (out / 'hints.json').write_text(json.dumps(hints))
+    (out / 'rotation_wxyz.json').write_text(json.dumps(rotations))
     (out / 'truth.json').write_text(json.dumps(truth))
     (out / 'actions.json').write_text(json.dumps(loop.actions))
     print('RGBD_DONE', reason, loop.steps, truth[0], truth[loop.steps], flush=True)
