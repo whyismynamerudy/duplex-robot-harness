@@ -21,6 +21,11 @@ class Loop:
         self.env, self.policy = env, policy
         self.arm = self.current = None
         self.steps = self.holds = 0
+        # The simulator already produces an RGB observation on each control tick.
+        # Publish every tick by default. A stride of 4 reproduces the old cadence.
+        self.camera_stride = int(os.environ.get('DUPLEX_CAMERA_STRIDE', '1'))
+        if self.camera_stride < 1:
+            raise ValueError('DUPLEX_CAMERA_STRIDE must be positive')
         self.times = {}
         self.actions = []
         self.driver = Driver(self,self.observe())
@@ -47,7 +52,8 @@ class Loop:
         self.steps+=1
         if self.env.is_episode_end() or self.steps>=1500: raise End()
         s=self.observe()
-        if self.steps%4==0:self.publish(s)
+        if self.steps % self.camera_stride == 0:
+            self.publish(s)
         return s
 
     def execute(self,a):
@@ -180,7 +186,7 @@ def eval_one_episode(TASK_ENV,model_client):
             env.success[0]=False
             env.is_episode_end()
         final=float(lm.get_instance_pose(inst_name=target,env_idx=0)[0][2])
-        result=dict(layout=layout,seed=0,end=reason,steps=loop.steps,holds=loop.holds,wall_s=elapsed,
+        result=dict(layout=layout,seed=0,camera_stride=loop.camera_stride,end=reason,steps=loop.steps,holds=loop.holds,wall_s=elapsed,
                     passed=bool(env.success[0]),final_lift_mm=1000*(final-initial),actions=loop.actions)
         (output/policy.run_id).mkdir(parents=True,exist_ok=True)
         (output/policy.run_id/'episode.json').write_text(json.dumps(result,indent=2))

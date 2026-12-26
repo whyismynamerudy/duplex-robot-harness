@@ -47,7 +47,7 @@ From this directory on the Mac, invoke `.mac/.venv/bin/python mac-client.py MODE
 - `live-check` uses account quota for a stationary one-command replay.
 - `live-pickup` uses account quota for a single simulated pickup attempt. Review logs/mac-pickup.log and results/live/<run_id>/episode.json on Eagle. Mac journals are in .mac/runs/<run_id>/. Live modes send simulated views and task information to the external service.
 
-The adapter sets the reported 1,500-step budget instead of the current 200-step default. It submits three RGB images every four controller steps, limits XY travel to 120 mm and uses the original JSON action vocabulary. It keeps moving or holding during decisions. Official reward checks stay with RoboDojo. Target displacement is read separately for reporting. The full Isaac Sim path, camera calibration, timing, prompt, prediction behavior and launch script still require live validation. This is a reconstruction. Use this same executor for both arms of the comparison.
+The adapter sets the reported 1,500-step budget instead of the current 200-step default. It submits three RGB images every controller step by default, limits XY travel to 120 mm and uses the original JSON action vocabulary. It keeps moving or holding during decisions. Official reward checks stay with RoboDojo. Target displacement is read separately for reporting. The full Isaac Sim path, camera calibration, timing, prompt, prediction behavior and launch script still require live validation. This is a reconstruction. Use this same executor for both arms of the comparison.
 
 ## First autonomous pickup, 2026-12-26
 
@@ -76,3 +76,11 @@ Stage offline-timing.sh and the current adapter on Linux. Run `.mac/.venv/bin/py
 Use `python3 timing-report.py .mac/runs/<session>/events.jsonl` to measure the gap between panels presenting distinct simulation ticks. Repeated panels for the same tick are excluded. [Measurements](results/offline-timing.txt) list the earlier scissors trial, the GPU-contended scissors trial and two offline probes in order. The first probe ended with a single-move displacement assertion after the journal closed. The second used a dedicated multi-move completion check. Both produced the same decision counts. The comparison mixes live and scripted inputs and cannot isolate GPU effects.
 
 For complete live batches, save the Mac console log and run `python3 collect-six.py LOG OUTPUT` to retrieve six episodes and compute the summary. Add `--videos` to retrieve replays. The collector refuses incomplete batches.
+
+## Camera delivery comparison
+
+The simulator already reads all three cameras on every step. Earlier runs forwarded one in four observations. The adapter now forwards every observation without changing resolution, the 1.8 s freshness check, or the motion lease. Set `DUPLEX_CAMERA_STRIDE=4` in the simulator process environment to reproduce the previous cadence. The same synchronous SSH link carries observations and commands, so sending more frames can also increase control-step time.
+
+[Offline results](results/camera-stride.txt) list the two earlier probes followed by two reruns on the scissors layout. Median time between distinct simulation ticks displayed by the policy fell from 785/813 ms to 216/216 ms. The 90th percentile fell from 939/935 ms to 285/273 ms. Both reruns completed all scripted responses through 1200 ms. One 1400 ms command expired before motion started. Both 1900 ms probes timed out as intended. The 467 ms counts include a final scripted finish. No live service was called. These are timing tests with a 100 ms simulated media handoff, not evidence of improved pickup success.
+
+On the simulator host run `source activate.sh` and `python -m unittest test_camera_stride test_mac_link` for cadence and motion lease tests.

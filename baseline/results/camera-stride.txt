@@ -1,0 +1,60 @@
+ad9663c2cd7742fa81b27ced5b5323b9 unique observation intervals 28 p50/p90 ms 785 939
+467 decision  5
+688 decision  4
+878 decision  4
+965 discard old observation 1
+965 decision  3
+1200 timeout expired source 1
+1400 decision  1
+1900 timeout expired source 1
+467 receipt completed 5
+688 receipt completed 4
+878 receipt completed 4
+965 receipt completed 3
+1400 receipt completed 1
+Shutdown True
+8db518470a454d04b446ad5a6d017dbc unique observation intervals 28 p50/p90 ms 813 935
+467 decision  5
+688 decision  4
+878 decision  4
+965 discard old observation 1
+965 decision  3
+1200 timeout expired source 1
+1400 decision  1
+1900 timeout expired source 1
+467 receipt completed 5
+688 receipt completed 4
+878 receipt completed 4
+965 receipt completed 3
+1400 receipt completed 1
+Shutdown True
+702b84ae0fd24023b2d0a288f584a0e9 unique observation intervals 99 p50/p90 ms 216 285
+467 decision  5
+688 decision  4
+878 decision  4
+965 decision  4
+1200 decision  1
+1400 decision  1
+1900 timeout expired source 1
+467 receipt completed 5
+688 receipt completed 4
+878 receipt completed 4
+965 receipt completed 4
+1200 receipt completed 1
+1400 receipt cancelled 1
+Shutdown True
+2eaf5e7b13154fd2b8de16d99165427e unique observation intervals 103 p50/p90 ms 216 273
+467 decision  5
+688 decision  4
+878 decision  4
+965 decision  4
+1200 decision  1
+1400 decision  1
+1900 timeout expired source 1
+467 receipt completed 5
+688 receipt completed 4
+878 receipt completed 4
+965 receipt completed 4
+1200 receipt completed 1
+1400 receipt completed 1
+Shutdown True

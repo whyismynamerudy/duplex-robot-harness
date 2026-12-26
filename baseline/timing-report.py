@@ -21,13 +21,16 @@ def summarize(path):
           round(statistics.quantiles(intervals,n=10,method='inclusive')[8]))
     if delays:
         results = Counter()
+        dispatched = {e['id']:delays[e['ticket']] for e in events if e['event']=='decision'}
         for e in events:
             if e['event'] in ('timeout','decision','discard','ignored_command'):
                 delay=delays.get(e.get('ticket'))
                 results[delay,e['event'],e.get('reason','')]+=1
         for key,count in results.items():
             print(*key,count)
-        print('Receipts',dict(Counter(e['result'] for e in events if e['event']=='receipt')))
+        receipts = Counter((dispatched[e['id']],e['result']) for e in events if e['event']=='receipt')
+        for (ms,status),count in sorted(receipts.items()):
+            print(ms,'receipt',status,count)
         print('Shutdown',events[-1]['event']=='shutdown')
 
 for name in sys.argv[1:]:
