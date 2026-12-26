@@ -371,3 +371,51 @@ The seashell accounts for most of the angular improvement. Neither map
 variant recovered a pose during the clock's 95 ticks beyond 15° of rotation.
 A growing map can absorb registration errors. Cell count measures stored
 geometry, not reconstruction accuracy. This experiment stays offline.
+
+### Independent rotation and lift replay
+
+[SplitTrack](adapter/split.py) uses MapTrack for orientation. Lift uses only
+the original marked depth patch and the accepted segments in the current
+frame. For each camera, compare world heights at the 10th, 25th, 50th, 75th
+and 90th percentiles with the same percentiles of the reference patch. Take
+the median of the differences across all cameras and percentiles. Each camera
+contributes five values regardless of point density. A failed rigid fit leaves
+the lift channel available. Rejected segments and missing views give unknown
+lift. Both channels still depend on segmentation. A rotating object can
+change the visible height distribution without moving its center.
+
+In the offline output, lift_mm is the independent vertical displacement,
+surface_mm is the old surface reading for diagnostics, and rotation_xyzw
+is relative to the mark. The underlying map still uses a rigid transform
+internally to register observations. Its translation does not feed the
+vertical estimator, and the independent estimate does not affect registration.
+
+Run in the baseline directory on Eagle with a recorded scene folder containing
+commands.json, numbered RGB-D frames and truth.json. Orientation labels are
+optional. The scorer writes split/tracks.json and split/metrics.json.
+
+```sh
+source sim6-env.sh
+export OPENBLAS_NUM_THREADS=1
+"$sim6/bin/python" score_split.py results/rgbd/YOUR_RUN_ID/1
+"$sim6/bin/python" -m unittest discover
+```
+
+[The scorer](score_split.py) reruns both estimators before opening labels.
+It checks exact quaternion equality including missing rotations and identical
+lift availability at every tick. The map_pose group covers only successful
+rigid fits. The with_surface_fallback group also includes ticks where the
+previous tracker could only supply surface rise. The latter is the main
+comparison. Errors are mean absolute lift errors in mm. Threshold arrays
+list previous then independent counts on observable ticks at 100 mm.
+
+[Offline results](results/split-lift.json) reuse the four pose variants
+and five earlier layouts. Rotation outputs and availability matched on
+all 2,750 ticks. Earlier layouts have no orientation labels, so equality
+does not establish angular accuracy. Mean absolute lift error on the 559
+observable variant ticks decreased from 6.13 to 5.16 mm. On the original
+1,740 observable ticks it increased from 10.12 to 10.61 mm. Both seashell
+replays improved, while both shovel replays and the two cars got worse.
+The independent channel still reported 24 premature threshold ticks on
+scissors and missed the original seashell crossing on one tick. The
+split tracker remains an offline option, with no change to live behavior.
