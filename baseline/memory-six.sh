@@ -2,13 +2,19 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${DUPLEX_SOCKET:?Requires Mac bridge}"
-[[ ${DUPLEX_LIVE:-} == 1 && ${LIVE_LAYOUTS:-} == 6 ]]
+[[ ${DUPLEX_LIVE:-} == 1 && ${LIVE_LAYOUTS:-} =~ ^(1|6)$ ]]
 unset DUPLEX_RGBD DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_SCENE_CHECK
 export DUPLEX_LANDMARK=1 DUPLEX_SIM=6 DUPLEX_CAMERA_STRIDE=1
 tree=$(mktemp -d ./dojo-depth.XXXXXX)
 launcher=$(mktemp ./rgbd-run.XXXXXX)
 trap 'rm -f "$launcher"; rm -rf "$tree"' EXIT
 tar -C dojo6 --exclude=.git --exclude=eval_result -cf - . | tar -C "$tree" -xf -
+# One-shot recovery probe uses the original shovel layout, without renumbering it.
+if [[ $LIVE_LAYOUTS == 1 ]]; then
+    manager="$tree/env/seed_manager/seed_manager.py"
+    sed -i 's/^        all_layout_ids = list(range(len(matching_files)))$/        all_layout_ids = [1]/' "$manager"
+    grep -Fxq '        all_layout_ids = [1]' "$manager"
+fi
 ln -s "$PWD/dojo6/eval_result" "$tree/eval_result"
 sed -i 's/^    depth: false/    depth: true/' "$tree/env_cfg/arx_x5.yml"
 sed -i 's/^    # /    /' "$tree/env_cfg/camera/camera_config.yml"

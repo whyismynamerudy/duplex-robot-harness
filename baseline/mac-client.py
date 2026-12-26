@@ -54,15 +54,16 @@ def run(mode):
     if not host or host.startswith('-'):
         raise SystemExit('Set DUPLEX_HOST to your SSH destination')
     profile=parsed_profile(json.loads((root/'rua/examples/direct.json').read_text()))
-    recovery = mode in ('offline-recovery', 'memory-six')
+    memory = mode in ('memory-one', 'memory-six')
+    recovery = mode == 'offline-recovery' or memory
     if recovery and not getattr(Policy, 'supports_reply_drain', False):
         raise SystemExit('Run mac-setup.sh to install the RUA recovery patch')
     count=6 if mode in ('live-six','memory-six') else 1
-    if mode not in ('live-pickup','live-six','memory-six','offline-timing','offline-spatial','offline-recovery'):
+    if mode not in ('live-pickup','live-six','memory-six','memory-one','offline-timing','offline-spatial','offline-recovery'):
         profile=replace(profile,max_reconnects=0)
     print('Reconnect limit',profile.max_reconnects,'max frame age',profile.max_age,flush=True)
     commands=iter([{'action':'left'},{'action':'move_z','mm':10},{'action':'done'}])
-    live=mode in ('live-check','live-pickup','live-six','memory-six')
+    live=mode in ('live-check','live-pickup','live-six','memory-six','memory-one')
     remote='/tmp/duplex-'+secrets.token_hex(12)
     cmd='python -u adapter/mac_link.py'
     if mode=='sim-check':
@@ -74,6 +75,8 @@ def run(mode):
         cmd='DUPLEX_LIVE=1 LIVE_LAYOUTS=1 bash baseline.sh >logs/mac-pickup.log 2>&1'
     if mode in ('live-six','memory-six'):
         cmd='bash batch-eagle.sh' + (' memory' if mode=='memory-six' else '')
+    if mode=='memory-one':
+        cmd='bash batch-eagle.sh shovel'
     with tempfile.TemporaryDirectory(dir=root) as folder, socket.socket(socket.AF_UNIX) as listener:
         local=folder+'/s'
         listener.bind(local)
@@ -99,7 +102,9 @@ def run(mode):
                     conn.settimeout(45)
                     while line:=reader.readline(8000000):
                         request=json.loads(line)
-                        if mode=='memory-six' and request['op']=='observe':
+                        if mode=='memory-one' and request['op']=='reset' and 'shovel' not in request['goal'].lower():
+                            raise RuntimeError('Expected shovel layout before connecting')
+                        if memory and request['op']=='observe':
                             state=request['status']
                             if not state.startswith('memory:') or len(state)>120:
                                 raise RuntimeError('invalid memory payload')
@@ -107,7 +112,7 @@ def run(mode):
                                 print('Memory',request['seq'],state,flush=True)
                         result=handle(p,request)
                         conn.sendall(json.dumps(dict(value=result,stop=p.stop_event.is_set())).encode()+b'\n')
-                if mode=='memory-six':
+                if memory:
                     journal=(root/'runs'/p.run_id/'events.jsonl').read_text()
                     check_memory_session(journal)
             if mode=='offline-recovery':
@@ -130,5 +135,5 @@ def run(mode):
                 ssh.wait()
 if __name__=='__main__':
     cli=argparse.ArgumentParser()
-    cli.add_argument('mode',choices=['offline-check','live-check','sim-check','live-pickup','live-six','memory-six','offline-timing','offline-spatial','offline-recovery'])
+    cli.add_argument('mode',choices=['offline-check','live-check','sim-check','live-pickup','live-six','memory-six','memory-one','offline-timing','offline-spatial','offline-recovery'])
     sys.exit(run(cli.parse_args().mode))

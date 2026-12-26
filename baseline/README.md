@@ -653,3 +653,23 @@ It cannot establish live reply latency, quota savings or pickup success.
 On December 26, 2026, both offline runs on Eagle layout 0 completed the
 script (82 and 80 simulation ticks). Both journals passed the checks above.
 Four local policy regressions and 49 Eagle adapter tests passed as well.
+
+## Single live shovel recovery probe
+
+After staging the updated batch-eagle.sh and memory-six.sh on Eagle,
+`.mac/.venv/bin/python mac-client.py memory-one` uses live Skydive quota.
+It restricts the temporary simulator seed queue to layout 1, checks for
+a shovel instruction before policy reset, and accepts one episode.
+
+On December 26, 2026, RoboDojo [scored the attempt as a failure](evidence/shovel-recovery-001/_result.json).
+The shovel finished 75.48 mm above its initial height against a 100 mm
+target. The policy issued seven upward commands totaling 153 mm after
+closing the gripper. Commanded tool travel cannot establish object lift.
+Memory had 42 visible observations out of 62 and reported conflicting
+views at tick 67. The policy received no measured object lift.
+
+All 15 dispatched actions completed in 22.73 seconds of episode time.
+Ticket 16 arrived at a frame age of 2,024 ms and was discarded. Ticket
+17 requested finish on the same connection. There were zero reconnects
+and zero model cancels. This one trial exercised late reply recovery,
+without testing the idle cancel guard or changing the six-layout score.
