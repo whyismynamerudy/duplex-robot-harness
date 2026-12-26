@@ -51,3 +51,6 @@ baseline/kit-runtime/
 baseline/sim6-packages/
 baseline/sim6-test/
 baseline/cache/
+baseline/results/rgbd/
+baseline/dojo-depth*/
+baseline/rgbd-run.*

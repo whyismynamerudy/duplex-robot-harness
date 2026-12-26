@@ -101,3 +101,64 @@ The selected arm also retains the tool height at an inferred grasp. Opening or l
 - In the [offline bridge probe](results/spatial-timing.txt), the fixture selected the right arm and replayed the first scissors click (492, 213) in place of a vertical command. Frame 4 was marked at tick 8 and confirmed at tick 10. The policy input included the mark in its state text. The median and p90 gaps between fresh views were 259 and 296 ms. One forecast and one queued command expired and the intentional 1.9 s delay timed out. The script does not reason about the hints. These checks establish plumbing, not a change in pickup performance.
 
 Before spending live quota, test reacquisition against labeled visible frames, especially when the gripper moves away. A wrist-camera observation could verify what the head camera can no longer see.
+
+## Offline 3D pickup experiment
+
+This is a separate RGB-D experiment on layout zero. It adds simulator depth to
+the three calibrated RGB cameras. The live RGB baseline stays unchanged.
+The fixture contains only the dispatched motion parameters and tick numbers
+from a successful scissors pickup. No model runs during capture or scoring.
+
+On the provisioned Isaac Sim 6 Linux host, start in the baseline directory
+with the existing project license configuration. Use a separate run for each
+condition. Check the logs for RGBD_DONE and take the directory from RGBD_CAPTURE.
+
+```sh
+bash rgbd.sh pickup
+bash rgbd.sh miss
+source sim6-env.sh
+"$sim6/bin/python" -m unittest discover
+"$sim6/bin/python" score_rgbd.py results/rgbd/<run-id>
+```
+
+The launcher copies the simulator code into a temporary tree with depth enabled.
+Allow about 1.3 GB per capture. Each numbered NPZ stores RGB, optical-axis
+depth in metres, intrinsics and camera-to-world transforms for that tick.
+The recorder writes independent simulator object positions to truth.json.
+The tracker never receives those labels. The scorer writes tracks.json,
+checks inline hints against replay when available, then reads truth.json.
+
+The first move_xy marks the head image at tick 20, dispatched at tick 22.
+The gripper obscures that pixel, so initialization searches within 12 pixels
+for a colored surface 2–45 mm above the known tabletop. Subsequent observations
+match chroma within 95 mm of the last world position. Each camera contributes
+one median point. Disagreement over 60 mm in space or 20 mm vertically
+suppresses the estimate. The track remembers its last position through gaps
+and expires after ten ticks without an update. A new mark is then required.
+Lift is the change in visible surface height. Rotation can move that surface
+relative to the object's origin. Similar colors, thin surfaces, bad depth and
+calibration drift can also produce errors. This tracks one mark per episode.
+
+### Initial validation on Isaac Sim 6
+
+| Script | Observed ticks | Final estimate | Simulator rise | Mean absolute error on observed ticks |
+| --- | ---: | ---: | ---: | ---: |
+| Pickup, head only | 154/171 | 115.13 mm | 112.53 mm | 0.50 mm |
+| Pickup, all cameras | 158/171 | 115.86 mm | 112.53 mm | 0.66 mm |
+| Skip final close, all cameras | 165/172 | −0.19 mm | 0.00 mm | 0.32 mm |
+
+The negative control keeps the lift commands and omits the final close.
+The successful script ends on the simulator's success tick. The miss runs
+until the script finishes. Errors include stationary ticks and exclude unknowns.
+In a separate replay masking the head camera on ticks 155–164, the right
+wrist supplied all ten estimates with 0.94 mm mean absolute error on the pickup.
+Head-only expired when the feed returned. The normal pickup had 143 fused ticks,
+four wrist-only ticks and 13 unknowns. This example informed the tracker design.
+Test on held-out objects before interpreting these numbers as general accuracy.
+The scripted policy ignores hints, so this experiment cannot measure whether
+they improve autonomous task success.
+
+A second pickup with tracking inside the simulator loop produced 162/171
+observations and a final estimate of 115.81 mm against 112.53 mm. Each
+inline report matched rescoring that same capture. Coverage varied between
+captures even though the simulator reported the same final lift.

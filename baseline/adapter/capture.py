@@ -1,0 +1,104 @@
+"""Re-enact a command trace without instantiating any model client."""
+import json
+import os
+from threading import Event
+from types import SimpleNamespace
+import numpy as np
+from .rgbd import SurfaceTrack, View
+from skyrua.state import parse_obs
+from skyrua.vision.cameras import cameras_for
+
+
+class Script:
+    def __init__(self, rows):
+        self.rows = rows
+        self.stop_event = Event()
+
+    def submit(self, seq, *args, **kwargs):
+        self.seq = seq
+
+    def poll(self):
+        if not self.rows:
+            return SimpleNamespace(name='done', id=-1, frame=self.seq)
+        if self.seq >= self.rows[0]['step']:
+            return SimpleNamespace(id=len(self.rows), **self.rows.pop(0))
+
+    def valid(self, *_): return True
+    def reset(self, *_): pass
+    def feedback(self, *args, **kwargs): pass
+    def predict_next(self, *_): pass
+
+
+def capture(env, loop_type, root):
+    if env.num_envs != 1 or int(env.env_seeds[0]) != 0:
+        raise ValueError('expected pickup layout zero')
+    out = root / 'results' / 'rgbd' / os.environ['ROBODOJO_RUN_ID']
+    out.mkdir(parents=True)
+    print('RGBD_CAPTURE', out, flush=True)
+    truth = {}
+    lm = env.reward_manager.func_parser.layout_manager
+    target = lm.get_instance_name(label='target', env_idx=0)
+
+    hints = {}
+
+    class Recorder(loop_type):
+        track = None
+
+        def execute(self, action):
+            if action.name == 'move_xy' and self.track is None:
+                # Resolve the mark against the original observation, then catch up.
+                def load(tick):
+                    with np.load(out / f'{tick:04}.npz') as frame:
+                        return {k:View(frame[k],frame[k+'_depth'],frame[k+'_pose'],frame[k+'_K'])
+                                for k in self.views}
+                try:
+                    self.track = SurfaceTrack(action.frame, load(action.frame)['head'], action.xy)
+                except ValueError as error:
+                    print('RGBD_MARK_FAILED', error, flush=True)
+                if self.track:
+                    for tick in range(action.frame+1, self.steps+1):
+                        hints[tick] = self.track.update(tick, load(tick))
+            return super().execute(action)
+
+        def observe(self):
+            raw = self.env.get_obs()
+            snap = parse_obs(raw, self.steps, self.steps)
+            arrays = {}
+            self.views = {}
+            for key, cam in cameras_for(snap).items():
+                data = raw['vision']['cam_' + key]
+                if self.steps == 0:
+                    print('RGBD_KEYS', key, data.keys(), flush=True)
+                depth = np.asarray(data['depth']).squeeze()
+                assert depth.shape == snap.images[key].shape[:2]
+                arrays[key] = snap.images[key]
+                arrays[key+'_depth'] = depth.astype(np.float32)
+                arrays[key+'_pose'] = cam.pose
+                arrays[key+'_K'] = [cam.fx, cam.fy, cam.cx, cam.cy]
+                self.views[key] = View(snap.images[key], depth, cam.pose, arrays[key+'_K'])
+            if self.track and self.steps > self.track.tick:
+                hints[self.steps] = self.track.update(self.steps,self.views)
+                self.surface_hint = hints[self.steps]["hint"]
+            np.savez(out / f'{self.steps:04}.npz', **arrays)
+            xyz = lm.get_instance_pose(inst_name=target, env_idx=0)[0]
+            truth[self.steps] = [float(v) for v in xyz[:3]]
+            return snap
+
+    env.step_lim = 1500
+    rows = json.loads((root / 'fixtures/pickup.json').read_text())
+    if os.getenv('DUPLEX_MISS') == '1':
+        # Negative control. Hold instead of closing, then execute the same lift.
+        last_close = max(i for i, a in enumerate(rows) if a['name'] == 'close')
+        rows.pop(last_close)
+        print('RGBD_NEGATIVE_CONTROL', flush=True)
+    loop = Recorder(env, Script(rows))
+    reason = loop.run()
+    if loop.steps not in truth:
+        loop.observe()
+    (out / 'hints.json').write_text(json.dumps(hints))
+    (out / 'truth.json').write_text(json.dumps(truth))
+    (out / 'actions.json').write_text(json.dumps(loop.actions))
+    print('RGBD_DONE', reason, loop.steps, truth[0], truth[loop.steps], flush=True)
+    if not env.is_episode_end():
+        env.success[0] = False
+        env.is_episode_end()

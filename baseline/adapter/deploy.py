@@ -30,6 +30,7 @@ class Loop:
         self.actions = []
         self.driver = Driver(self,self.observe())
         self.memory = None
+        self.surface_hint = None
         if os.getenv('DUPLEX_SPATIAL') == '1':
             if os.getenv('DUPLEX_TIMING_CHECK')!='1' or os.getenv('DUPLEX_LIVE'):
                 raise RuntimeError('Spatial prototype is restricted to offline timing probes')
@@ -64,6 +65,8 @@ class Loop:
             if progress is not None:
                 hint = f'tool dz {progress:+}mm since grasp? verify object | {hint}'
             status = [f'{self.arm} {hint}', *tools]
+        if self.surface_hint:
+            status.insert(0, self.surface_hint)
         self.policy.submit(s.seq,dict(head=s.images['head'], left=s.images['left_wrist'],
             right=s.images['right_wrist'])," | ".join(status),captured=stamp)
 
@@ -154,6 +157,11 @@ def make_policy(backend, output):
     return Policy(PROFILE,backend(),output=output,lookahead=backend is Skydive)
 
 def eval_one_episode(TASK_ENV,model_client):
+    if os.getenv('DUPLEX_RGBD') == '1':
+        if os.getenv('DUPLEX_SCENE_CHECK') != '1' or os.getenv('DUPLEX_LIVE'):
+            raise RuntimeError('RGB-D replay is offline only')
+        from .capture import capture
+        return capture(TASK_ENV, Loop, ROOT)
     if os.getenv('DUPLEX_SCENE_CHECK')=='1':
         from PIL import Image
         env=TASK_ENV
