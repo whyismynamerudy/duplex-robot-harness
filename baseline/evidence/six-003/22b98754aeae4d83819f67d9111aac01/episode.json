@@ -1,0 +1,122 @@
+{
+  "layout": 1,
+  "seed": 0,
+  "camera_stride": 1,
+  "end": "environment ended",
+  "steps": 93,
+  "holds": 45,
+  "wall_s": 26.233687762869522,
+  "passed": true,
+  "final_lift_mm": 101.17077827453613,
+  "actions": [
+    {
+      "action": "right",
+      "frame": 2,
+      "step": 4,
+      "status": "completed"
+    },
+    {
+      "action": "vertical",
+      "frame": 5,
+      "step": 8,
+      "frame_to_execution_ms": 933.4848490543664,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 19,
+      "step": 23,
+      "frame_to_execution_ms": 1312.9403511993587,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 23,
+      "step": 27,
+      "frame_to_execution_ms": 1479.6985790599138,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 27,
+      "step": 30,
+      "frame_to_execution_ms": 1051.2838650029153,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 30,
+      "step": 33,
+      "frame_to_execution_ms": 1033.954950980842,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 33,
+      "step": 36,
+      "status": "failed"
+    },
+    {
+      "action": "move_z",
+      "frame": 37,
+      "step": 40,
+      "frame_to_execution_ms": 989.1988150775433,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 40,
+      "step": 42,
+      "frame_to_execution_ms": 770.9388148505241,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 52,
+      "step": 54,
+      "frame_to_execution_ms": 689.0015800017864,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 54,
+      "step": 57,
+      "frame_to_execution_ms": 921.9463199842721,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 57,
+      "step": 60,
+      "frame_to_execution_ms": 1071.3904849253595,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 60,
+      "step": 62,
+      "frame_to_execution_ms": 745.870202081278,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 81,
+      "step": 85,
+      "frame_to_execution_ms": 1177.4676910135895,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 85,
+      "step": 89,
+      "frame_to_execution_ms": 1241.1203100346029,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 89,
+      "step": 92,
+      "frame_to_execution_ms": 848.6561649478972
+    }
+  ]
+}

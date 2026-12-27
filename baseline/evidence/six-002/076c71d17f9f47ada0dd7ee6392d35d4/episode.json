@@ -1,0 +1,187 @@
+{
+  "layout": 2,
+  "seed": 0,
+  "end": "environment ended",
+  "steps": 207,
+  "holds": 118,
+  "wall_s": 68.45253729214892,
+  "passed": true,
+  "final_lift_mm": 100.47405958175659,
+  "actions": [
+    {
+      "action": "left",
+      "frame": 4,
+      "step": 7,
+      "status": "completed"
+    },
+    {
+      "action": "vertical",
+      "frame": 8,
+      "step": 11,
+      "frame_to_execution_ms": 667.4958639778197,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 24,
+      "step": 27,
+      "frame_to_execution_ms": 878.0275878962129,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 36,
+      "step": 40,
+      "frame_to_execution_ms": 1047.7896491065621,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 40,
+      "step": 43,
+      "frame_to_execution_ms": 1034.9662599619478,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 40,
+      "step": 46,
+      "frame_to_execution_ms": 1762.0326629839838,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 56,
+      "step": 59,
+      "frame_to_execution_ms": 1242.361017037183,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 76,
+      "step": 79,
+      "status": "failed"
+    },
+    {
+      "action": "move_z",
+      "frame": 80,
+      "step": 83,
+      "frame_to_execution_ms": 1177.6040631812066,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 80,
+      "step": 84,
+      "frame_to_execution_ms": 1568.4829140082002,
+      "status": "completed"
+    },
+    {
+      "action": "open",
+      "frame": 92,
+      "step": 95,
+      "frame_to_execution_ms": 1071.5737191494554,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 104,
+      "step": 106,
+      "frame_to_execution_ms": 1075.996751897037,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 124,
+      "step": 127,
+      "status": "failed"
+    },
+    {
+      "action": "move_z",
+      "frame": 128,
+      "step": 130,
+      "frame_to_execution_ms": 990.6227900646627,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 128,
+      "step": 131,
+      "frame_to_execution_ms": 1291.5537850931287,
+      "status": "completed"
+    },
+    {
+      "action": "open",
+      "frame": 140,
+      "step": 142,
+      "frame_to_execution_ms": 651.9204298965633,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 152,
+      "step": 155,
+      "frame_to_execution_ms": 1043.9509921707213,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 164,
+      "step": 166,
+      "frame_to_execution_ms": 733.3705979399383,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 172,
+      "step": 174,
+      "frame_to_execution_ms": 830.6975800078362,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 172,
+      "step": 177,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 180,
+      "step": 183,
+      "frame_to_execution_ms": 1356.167780002579,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 188,
+      "step": 191,
+      "frame_to_execution_ms": 1230.8499810751528,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 188,
+      "step": 192,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 196,
+      "step": 199,
+      "frame_to_execution_ms": 1294.5882859639823,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 196,
+      "step": 200,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 204,
+      "step": 206,
+      "frame_to_execution_ms": 1102.5841131340712
+    }
+  ]
+}

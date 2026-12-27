@@ -69,6 +69,10 @@ Eagle run directories within the project are `results/live/3594af58db3b4547be350
 
 Run `.mac/.venv/bin/python mac-client.py live-six` from this directory for six live episodes using account quota. The Mac must remain connected. Eagle needs batch-eagle.sh in the staged project alongside baseline.sh. Monitor the printed log path or the duplex-six tmux session. Each episode starts a fresh Mac policy. To recompute the recorded numbers offline, run `python3 summarize-six.py evidence/six-001`.
 
+## Direct baseline rerun
+
+The [current bridge rerun](evidence/six-003/README.md) scored 1/6. Two trials exhausted the connection budget. The [earlier interrupted batch](evidence/six-002/_result.json) contains only five scored layouts. It and the [standalone scissors pilot](evidence/pickup-003/_result.json) are excluded from both complete batches.
+
 ## Offline timing probe
 
 Stage offline-timing.sh and the current adapter on Linux. Run `.mac/.venv/bin/python mac-client.py offline-timing` on the Mac. The duplex-timing tmux session uses Isaac Sim layout 0, the SSH bridge, three cameras, local scripted arm moves and RUA streaming logic. No Skydive session is opened. The stand-in approximates media handoff with a 100 ms timer. Delays of 467, 688, 878 and 965 ms are repeated four times, followed by 1200, 1400 and 1900 ms probes. The last probe intentionally exceeds the 1800 ms lifetime. The simulator check confirms command execution and shutdown, not a pickup or acceptance of every response.

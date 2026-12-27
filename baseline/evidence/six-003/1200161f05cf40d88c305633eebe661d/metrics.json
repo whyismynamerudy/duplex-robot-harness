@@ -1,0 +1,152 @@
+[
+  {
+    "event": "reset",
+    "t": 0.000747,
+    "goal": "Pick up the mint green scissors by 10 cm.",
+    "profile": {
+      "max_age": 1.8,
+      "max_reconnects": 2
+    }
+  },
+  {
+    "event": "connected",
+    "t": 0.548345
+  },
+  {
+    "event": "decision",
+    "t": 1.135856,
+    "id": "1200161f05cf40d88c305633eebe661d-1-1",
+    "delay_ms": 253.27
+  },
+  {
+    "event": "decision",
+    "t": 2.038161,
+    "id": "1200161f05cf40d88c305633eebe661d-1-2",
+    "delay_ms": 362.04
+  },
+  {
+    "event": "decision",
+    "t": 5.550695,
+    "id": "1200161f05cf40d88c305633eebe661d-1-3",
+    "delay_ms": 224.43
+  },
+  {
+    "event": "decision",
+    "t": 6.252412,
+    "id": "1200161f05cf40d88c305633eebe661d-1-4",
+    "delay_ms": 421.43
+  },
+  {
+    "event": "decision",
+    "t": 7.609662,
+    "id": "1200161f05cf40d88c305633eebe661d-1-5",
+    "delay_ms": 464.94
+  },
+  {
+    "event": "decision",
+    "t": 8.292959,
+    "id": "1200161f05cf40d88c305633eebe661d-1-6",
+    "delay_ms": 326.97
+  },
+  {
+    "event": "decision",
+    "t": 9.132189,
+    "id": "1200161f05cf40d88c305633eebe661d-1-7",
+    "delay_ms": 378.87
+  },
+  {
+    "event": "decision",
+    "t": 11.048279,
+    "id": "1200161f05cf40d88c305633eebe661d-1-9",
+    "delay_ms": 645.95
+  },
+  {
+    "event": "decision",
+    "t": 11.7871,
+    "id": "1200161f05cf40d88c305633eebe661d-1-10",
+    "delay_ms": 404.78
+  },
+  {
+    "event": "decision",
+    "t": 12.54684,
+    "id": "1200161f05cf40d88c305633eebe661d-1-11",
+    "delay_ms": 355.91
+  },
+  {
+    "event": "decision",
+    "t": 15.22539,
+    "id": "1200161f05cf40d88c305633eebe661d-1-12",
+    "delay_ms": 704.01
+  },
+  {
+    "event": "decision",
+    "t": 16.000243,
+    "id": "1200161f05cf40d88c305633eebe661d-1-13",
+    "delay_ms": 507.33
+  },
+  {
+    "event": "decision",
+    "t": 19.126083,
+    "id": "1200161f05cf40d88c305633eebe661d-1-14",
+    "delay_ms": 1031.23
+  },
+  {
+    "event": "decision",
+    "t": 20.007757,
+    "id": "1200161f05cf40d88c305633eebe661d-1-15",
+    "delay_ms": 531.69
+  },
+  {
+    "event": "decision",
+    "t": 22.142197,
+    "id": "1200161f05cf40d88c305633eebe661d-1-16",
+    "delay_ms": 1114.41
+  },
+  {
+    "event": "decision",
+    "t": 22.839301,
+    "id": "1200161f05cf40d88c305633eebe661d-1-17",
+    "delay_ms": 342.19
+  },
+  {
+    "event": "decision",
+    "t": 26.280815,
+    "id": "1200161f05cf40d88c305633eebe661d-1-18",
+    "delay_ms": 488.7
+  },
+  {
+    "event": "decision",
+    "t": 27.142154,
+    "id": "1200161f05cf40d88c305633eebe661d-1-19",
+    "delay_ms": 465.88
+  },
+  {
+    "event": "decision",
+    "t": 28.310961,
+    "id": "1200161f05cf40d88c305633eebe661d-1-20",
+    "delay_ms": 629.75
+  },
+  {
+    "event": "decision",
+    "t": 29.146773,
+    "id": "1200161f05cf40d88c305633eebe661d-1-21",
+    "delay_ms": 495.03
+  },
+  {
+    "event": "decision",
+    "t": 30.208705,
+    "id": "1200161f05cf40d88c305633eebe661d-1-22",
+    "delay_ms": 606.88
+  },
+  {
+    "event": "decision",
+    "t": 32.297905,
+    "id": "1200161f05cf40d88c305633eebe661d-1-24",
+    "delay_ms": 798.15
+  },
+  {
+    "event": "shutdown",
+    "t": 32.470218,
+    "actions": 22
+  }
+]

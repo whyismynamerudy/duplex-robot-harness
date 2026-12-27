@@ -1,0 +1,80 @@
+{
+  "layout": 3,
+  "seed": 0,
+  "end": "backend stopped",
+  "steps": 119,
+  "holds": 80,
+  "wall_s": 39.724057600134984,
+  "passed": false,
+  "final_lift_mm": 0.0,
+  "actions": [
+    {
+      "action": "right",
+      "frame": 4,
+      "step": 6,
+      "status": "completed"
+    },
+    {
+      "action": "vertical",
+      "frame": 8,
+      "step": 10,
+      "frame_to_execution_ms": 800.5877200048417,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 24,
+      "step": 26,
+      "frame_to_execution_ms": 900.367746129632,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 36,
+      "step": 40,
+      "frame_to_execution_ms": 1666.5808600373566,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 40,
+      "step": 43,
+      "frame_to_execution_ms": 1543.3974070474505,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 48,
+      "step": 51,
+      "frame_to_execution_ms": 1209.8646510858089,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 56,
+      "step": 61,
+      "status": "cancelled"
+    },
+    {
+      "action": "close",
+      "frame": 64,
+      "step": 66,
+      "frame_to_execution_ms": 706.1128430068493,
+      "status": "completed"
+    },
+    {
+      "action": "open",
+      "frame": 76,
+      "step": 78,
+      "frame_to_execution_ms": 659.58048007451,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 88,
+      "step": 90,
+      "frame_to_execution_ms": 979.1168048977852,
+      "status": "completed"
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+[
+  {
+    "event": "reset",
+    "t": 0.000435,
+    "goal": "Pick up the blue race toy car by 10 cm.",
+    "profile": {
+      "max_age": 1.8,
+      "max_reconnects": 2
+    }
+  },
+  {
+    "event": "connected",
+    "t": 0.570092
+  },
+  {
+    "event": "decision",
+    "t": 1.101638,
+    "id": "45d43b17939e48f28c26d58c367984ad-1-1",
+    "delay_ms": 326.23
+  },
+  {
+    "event": "decision",
+    "t": 1.986249,
+    "id": "45d43b17939e48f28c26d58c367984ad-1-2",
+    "delay_ms": 309.81
+  },
+  {
+    "event": "decision",
+    "t": 5.731147,
+    "id": "45d43b17939e48f28c26d58c367984ad-1-3",
+    "delay_ms": 589.5
+  },
+  {
+    "event": "decision",
+    "t": 6.403603,
+    "id": "45d43b17939e48f28c26d58c367984ad-1-4",
+    "delay_ms": 419.27
+  },
+  {
+    "event": "decision",
+    "t": 8.622162,
+    "id": "45d43b17939e48f28c26d58c367984ad-1-5",
+    "delay_ms": 609.7
+  },
+  {
+    "event": "decision",
+    "t": 9.275828,
+    "id": "45d43b17939e48f28c26d58c367984ad-1-6",
+    "delay_ms": 441.59
+  },
+  {
+    "event": "decision",
+    "t": 10.28716,
+    "id": "45d43b17939e48f28c26d58c367984ad-1-7",
+    "delay_ms": 419.15
+  },
+  {
+    "event": "decision",
+    "t": 12.904417,
+    "id": "45d43b17939e48f28c26d58c367984ad-1-8",
+    "delay_ms": 444.36
+  },
+  {
+    "event": "decision",
+    "t": 13.45469,
+    "id": "45d43b17939e48f28c26d58c367984ad-1-9",
+    "delay_ms": 224.77
+  },
+  {
+    "event": "timeout",
+    "t": 17.551581
+  },
+  {
+    "event": "connected",
+    "t": 18.037148
+  },
+  {
+    "event": "decision",
+    "t": 19.187673,
+    "id": "45d43b17939e48f28c26d58c367984ad-2-11",
+    "delay_ms": 769.43
+  },
+  {
+    "event": "decision",
+    "t": 20.139307,
+    "id": "45d43b17939e48f28c26d58c367984ad-2-12",
+    "delay_ms": 592.47
+  },
+  {
+    "event": "timeout",
+    "t": 22.463137
+  },
+  {
+    "event": "connected",
+    "t": 23.039389
+  },
+  {
+    "event": "decision",
+    "t": 23.936025,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-14",
+    "delay_ms": 562.69
+  },
+  {
+    "event": "decision",
+    "t": 24.877808,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-15",
+    "delay_ms": 640.94
+  },
+  {
+    "event": "decision",
+    "t": 26.069728,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-16",
+    "delay_ms": 844.97
+  },
+  {
+    "event": "decision",
+    "t": 26.776273,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-17",
+    "delay_ms": 478.8
+  },
+  {
+    "event": "decision",
+    "t": 28.321215,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-18",
+    "delay_ms": 599.33
+  },
+  {
+    "event": "decision",
+    "t": 29.217088,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-19",
+    "delay_ms": 642.12
+  },
+  {
+    "event": "decision",
+    "t": 31.715713,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-20",
+    "delay_ms": 1188.48
+  },
+  {
+    "event": "decision",
+    "t": 32.362643,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-21",
+    "delay_ms": 285.74
+  },
+  {
+    "event": "decision",
+    "t": 34.471372,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-22",
+    "delay_ms": 811.87
+  },
+  {
+    "event": "decision",
+    "t": 34.886987,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-23",
+    "delay_ms": 211.77
+  },
+  {
+    "event": "decision",
+    "t": 36.032405,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-24",
+    "delay_ms": 435.48
+  },
+  {
+    "event": "decision",
+    "t": 36.632364,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-25",
+    "delay_ms": 328.03
+  },
+  {
+    "event": "decision",
+    "t": 40.034902,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-26",
+    "delay_ms": 302.94
+  },
+  {
+    "event": "decision",
+    "t": 40.650046,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-27",
+    "delay_ms": 397.0
+  },
+  {
+    "event": "decision",
+    "t": 41.62572,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-28",
+    "delay_ms": 293.6
+  },
+  {
+    "event": "decision",
+    "t": 44.264705,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-29",
+    "delay_ms": 341.08
+  },
+  {
+    "event": "decision",
+    "t": 46.321664,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-30",
+    "delay_ms": 828.59
+  },
+  {
+    "event": "decision",
+    "t": 48.316278,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-31",
+    "delay_ms": 541.58
+  },
+  {
+    "event": "decision",
+    "t": 50.034825,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-32",
+    "delay_ms": 357.53
+  },
+  {
+    "event": "decision",
+    "t": 52.524448,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-33",
+    "delay_ms": 1081.1
+  },
+  {
+    "event": "decision",
+    "t": 54.90702,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-34",
+    "delay_ms": 983.14
+  },
+  {
+    "event": "decision",
+    "t": 55.600477,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-35",
+    "delay_ms": 429.62
+  },
+  {
+    "event": "decision",
+    "t": 57.855924,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-36",
+    "delay_ms": 1135.89
+  },
+  {
+    "event": "decision",
+    "t": 58.454474,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-37",
+    "delay_ms": 317.82
+  },
+  {
+    "event": "decision",
+    "t": 59.090734,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-38",
+    "delay_ms": 311.71
+  },
+  {
+    "event": "decision",
+    "t": 61.006295,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-39",
+    "delay_ms": 304.66
+  },
+  {
+    "event": "decision",
+    "t": 64.79528,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-40",
+    "delay_ms": 368.85
+  },
+  {
+    "event": "decision",
+    "t": 66.103621,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-42",
+    "delay_ms": 418.64
+  },
+  {
+    "event": "decision",
+    "t": 69.140501,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-43",
+    "delay_ms": 572.14
+  },
+  {
+    "event": "decision",
+    "t": 69.949892,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-44",
+    "delay_ms": 328.68
+  },
+  {
+    "event": "decision",
+    "t": 70.5394,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-45",
+    "delay_ms": 274.71
+  },
+  {
+    "event": "decision",
+    "t": 74.253694,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-46",
+    "delay_ms": 292.35
+  },
+  {
+    "event": "decision",
+    "t": 77.139496,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-47",
+    "delay_ms": 441.98
+  },
+  {
+    "event": "decision",
+    "t": 77.93545,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-48",
+    "delay_ms": 470.97
+  },
+  {
+    "event": "decision",
+    "t": 80.045962,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-49",
+    "delay_ms": 440.79
+  },
+  {
+    "event": "decision",
+    "t": 80.692308,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-50",
+    "delay_ms": 237.52
+  },
+  {
+    "event": "decision",
+    "t": 81.792585,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-52",
+    "delay_ms": 19.69
+  },
+  {
+    "event": "decision",
+    "t": 84.900512,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-53",
+    "delay_ms": 909.87
+  },
+  {
+    "event": "decision",
+    "t": 85.502479,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-54",
+    "delay_ms": 198.13
+  },
+  {
+    "event": "decision",
+    "t": 86.555695,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-55",
+    "delay_ms": 370.84
+  },
+  {
+    "event": "decision",
+    "t": 90.66068,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-56",
+    "delay_ms": 264.54
+  },
+  {
+    "event": "decision",
+    "t": 91.256914,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-57",
+    "delay_ms": 301.61
+  },
+  {
+    "event": "decision",
+    "t": 92.459287,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-58",
+    "delay_ms": 527.75
+  },
+  {
+    "event": "decision",
+    "t": 95.4735,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-59",
+    "delay_ms": 631.95
+  },
+  {
+    "event": "decision",
+    "t": 96.322097,
+    "id": "45d43b17939e48f28c26d58c367984ad-3-60",
+    "delay_ms": 486.07
+  },
+  {
+    "event": "timeout",
+    "t": 98.779148
+  },
+  {
+    "event": "limit",
+    "t": 98.779313,
+    "why": "connection"
+  },
+  {
+    "event": "shutdown",
+    "t": 98.783382,
+    "actions": 56
+  }
+]

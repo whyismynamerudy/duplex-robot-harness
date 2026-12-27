@@ -1,0 +1,115 @@
+{
+  "layout": 4,
+  "seed": 0,
+  "end": "backend stopped",
+  "steps": 132,
+  "holds": 77,
+  "wall_s": 44.1423372682184,
+  "passed": false,
+  "final_lift_mm": 0.0,
+  "actions": [
+    {
+      "action": "right",
+      "frame": 4,
+      "step": 7,
+      "status": "completed"
+    },
+    {
+      "action": "vertical",
+      "frame": 8,
+      "step": 10,
+      "frame_to_execution_ms": 785.9133831225336,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 24,
+      "step": 27,
+      "frame_to_execution_ms": 1139.2651558853686,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 36,
+      "step": 39,
+      "frame_to_execution_ms": 1182.9651270527393,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 44,
+      "step": 47,
+      "frame_to_execution_ms": 1098.0096037965268,
+      "status": "completed"
+    },
+    {
+      "action": "close",
+      "frame": 48,
+      "step": 52,
+      "frame_to_execution_ms": 1387.5427001621574,
+      "status": "completed"
+    },
+    {
+      "action": "open",
+      "frame": 60,
+      "step": 63,
+      "frame_to_execution_ms": 993.6976449098438,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 72,
+      "step": 75,
+      "frame_to_execution_ms": 1186.5746220573783,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 80,
+      "step": 83,
+      "frame_to_execution_ms": 1140.224212082103,
+      "status": "completed"
+    },
+    {
+      "action": "move_xy",
+      "frame": 88,
+      "step": 91,
+      "frame_to_execution_ms": 1361.995954066515,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_xy",
+      "frame": 96,
+      "step": 100,
+      "frame_to_execution_ms": 1601.9204938784242,
+      "status": "completed"
+    },
+    {
+      "action": "vertical",
+      "frame": 100,
+      "step": 104,
+      "frame_to_execution_ms": 1720.1508099678904,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 108,
+      "step": 110,
+      "frame_to_execution_ms": 802.0597449503839,
+      "status": "completed"
+    },
+    {
+      "action": "move_z",
+      "frame": 108,
+      "step": 113,
+      "status": "cancelled"
+    },
+    {
+      "action": "move_z",
+      "frame": 116,
+      "step": 118,
+      "frame_to_execution_ms": 883.8796340860426,
+      "status": "completed"
+    }
+  ]
+}
