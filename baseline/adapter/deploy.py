@@ -28,6 +28,10 @@ class Loop:
             raise ValueError('DUPLEX_CAMERA_STRIDE must be positive')
         self.times = {}
         self.actions = []
+        self.grasp_frames = None
+        if os.getenv('DUPLEX_GRASP_ACTION') == '1':
+            from collections import deque
+            self.grasp_frames = deque(maxlen=16)
         self.landmark = None
         if os.getenv('DUPLEX_LANDMARK') == '1':
             from .landmark import Landmark
@@ -44,6 +48,15 @@ class Loop:
     def observe(self):
         raw = self.env.get_obs()
         snap = parse_obs(raw,self.steps,self.steps)
+        if self.grasp_frames is not None:
+            from .rgbd import View
+            cam = cameras_for(snap)['head']
+            depth = np.asarray(raw['vision']['cam_head']['depth']).squeeze()
+            if depth.shape != snap.images['head'].shape[:2]:
+                raise ValueError('unaligned grasp depth')
+            head = View(snap.images['head'].copy(),depth.copy(),cam.pose.copy(),
+                        [cam.fx,cam.fy,cam.cx,cam.cy])
+            self.grasp_frames.append((snap.seq,head))
         if self.landmark:
             self.landmark.observe(snap.seq,snap.images,raw['vision'],cameras_for(snap))
         return snap
@@ -102,6 +115,31 @@ class Loop:
             self.publish(s)
         return s
 
+    def grasp(self,a):
+        from .grasp import pickup, segment
+        from .landmark import Landmark
+        if self.grasp_frames is None or a.camera != 'head':
+            return False,'grasp unavailable'
+        source = next((view for seq,view in self.grasp_frames if seq==a.frame),None)
+        if source is None:
+            return False,'expired grasp frame'
+        current = self.grasp_frames[-1][1]
+        try:
+            _,anchor = segment(source,a.xy,self.driver.rig.table_z)
+            _,now = segment(current,a.xy,self.driver.rig.table_z)
+        except ValueError as error:
+            return False,str(error)
+        if np.linalg.norm(anchor-now)>.015:
+            return False,'target moved since selection'
+        self.landmark = Landmark(lift=True)
+        self.landmark.frames.append((a.frame,source))
+        self.landmark.mark(a.frame,a.xy)
+        events = []
+        self.actions[-1].update(pixel=list(a.xy),arm=self.arm,grasp=events)
+        reason = pickup(self.driver,self.arm,a.xy,lambda:self.grasp_frames[-1][1],events)
+        self.actions[-1]['reason'] = reason
+        return reason.startswith('lift executed'),reason
+
     def execute(self,a):
         name,arm,d=a.name,self.arm,self.driver
         if name in ('left','right'):
@@ -109,6 +147,8 @@ class Loop:
             return True,'selected '+name
         if name=='done':return True,'finish requested'
         if not arm:return False,'select arm first'
+        if name=='grasp':
+            return self.grasp(a)
         if name in ('open','close'):
             result=d.gripper(arm,name)
             return not result.refused and not result.halt,str(result)
@@ -188,7 +228,10 @@ def eval_one_episode(TASK_ENV,model_client):
             return probe(TASK_ENV, ROOT, Loop, End)
         from .capture import capture
         return capture(TASK_ENV, Loop, ROOT)
-    if os.getenv('DUPLEX_SCENE_CHECK')=='1':
+    offline_grasp = os.getenv('DUPLEX_GRASP_ACTION')=='1' and os.getenv('DUPLEX_SCENE_CHECK')=='1'
+    if offline_grasp and os.getenv('DUPLEX_LIVE'):
+        raise RuntimeError('offline grasp requires disconnected service')
+    if os.getenv('DUPLEX_SCENE_CHECK')=='1' and not offline_grasp:
         from PIL import Image
         env=TASK_ENV
         snap=parse_obs(env.get_obs(),0,0)
@@ -233,7 +276,7 @@ def eval_one_episode(TASK_ENV,model_client):
         env.success[0]=False
         env.is_episode_end()
         return
-    if os.getenv('DUPLEX_LIVE')!='1':raise RuntimeError('Live service is opt-in')
+    if not offline_grasp and os.getenv('DUPLEX_LIVE')!='1':raise RuntimeError('Live service is opt-in')
     env=TASK_ENV
     if env.num_envs!=1 or env.task_name!='general_pickup':raise ValueError('single general_pickup required')
     layout=int(env.env_seeds[0])
@@ -243,10 +286,13 @@ def eval_one_episode(TASK_ENV,model_client):
     lm=parser.layout_manager
     target=lm.get_instance_name(label='target',env_idx=0)
     initial=float(parser.pre_state[0][target]['pose'][2])
-    output=ROOT/'results'/'live'
+    if os.getenv('DUPLEX_GRASP_ACTION')=='1' and layout != 3:
+        raise ValueError('expected white car layout')
+    output=ROOT/'results'/('grasp-bridge' if offline_grasp else 'live')
     if not os.getenv('DUPLEX_SOCKET'):
         raise RuntimeError('Live Skydive requires the Mac bridge')
-    with make_policy(Skydive,output) as policy:
+    from .mac_link import MacPolicy
+    with MacPolicy() as policy:
         loop=Loop(env,policy)
         start=time.monotonic()
         reason=loop.run()
@@ -261,3 +307,6 @@ def eval_one_episode(TASK_ENV,model_client):
             result['memory'] = loop.landmark.summary()
         (output/policy.run_id).mkdir(parents=True,exist_ok=True)
         (output/policy.run_id/'episode.json').write_text(json.dumps(result,indent=2))
+        if offline_grasp:
+            assert result['passed'] and [a['action'] for a in loop.actions]==['right','grasp']
+            print('GRASP_BRIDGE_PASS',policy.run_id,flush=True)

@@ -894,3 +894,36 @@ six layouts in one simulator batch. [RoboDojo scored 6/6](results/grasp-official
 Five succeeded on the first grasp and the conch on the second. This is
 an in-sample result with known marks, a calibrated depth camera and a
 local controller. The live Skydive result remains 3/6.
+
+## One-command grasp over the Mac bridge
+
+The opt-in white car probe exposes arm selection, `grasp`, `cancel` and
+`done`. Select the arm first. The next READY accepts an object such as
+`{"action":"grasp","x":X,"y":Y}` with integer source head-camera pixels.
+The live prompt supplies no fixture coordinates. The planner checks the
+selected depth surface against the current frame and rejects an expired
+frame or a shift above 15 mm. The local driver handles approach, closure,
+test lift, recovery and lift while publishing observations. Each controller
+step checks the motion lease. The profile keeps the 1.8 s freshness limit
+for starting motion and allows up to 45 s for execution with retries. It
+caps model actions at eight. Existing jog profiles retain their commands.
+
+Install the updated policy patch with mac-setup.sh. Stage batch-eagle.sh,
+memory-six.sh and the adapter on Eagle. From this directory on the Mac,
+run `.mac/.venv/bin/python check-grasp.py` for the command contract and
+`.mac/.venv/bin/python mac-client.py offline-grasp` for the fixture-driven
+bridge test. The latter uses the scripted right arm and pixel (479, 229)
+and requires a simulator pass with exactly two dispatches. It reached
+106.61 mm. Only `.mac/.venv/bin/python mac-client.py live-grasp` in this
+pair uses Skydive quota. Both modes restrict the simulator to layout 3
+and check for the white toy car instruction before starting the policy.
+
+[Official score](evidence/grasp-one-001/_result.json) · [Episode](evidence/grasp-one-001/episode.json)
+
+The first live white car episode passed at 106.73 mm in 13.14 seconds of
+episode time. Skydive issued `right` and then `grasp(479,229)`. It selected
+the same point as in the earlier jog run. Only the offline path reads
+the saved mark. The controller used a single grasp attempt. RoboDojo
+ended the episode during the lift, before a separate grasp receipt or
+finish command. No timeouts or reconnects occurred. This is a single
+live result with a different action interface from the six-layout run.

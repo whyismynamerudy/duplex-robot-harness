@@ -6,8 +6,27 @@ os.chdir(Path(__file__).resolve().parent)
 root=Path.cwd()/'.mac'
 sys.path.insert(0,str(root/'rua'))
 os.environ['RUA_DAEMON']=str(root/'ruad')
-from rua import Policy, Skydive, VisionCallback
+from rua import Profile, Policy, Skydive, VisionCallback
 from rua.serve import parsed_profile, decode_image
+
+class GraspProfile(Profile):
+    pixel_action = 'grasp'
+
+
+def grasp_profile(base):
+    if not getattr(Policy, 'supports_grasp', False):
+        raise SystemExit('Run mac-setup.sh for the grasp command patch')
+    return GraspProfile(
+        cameras=base.cameras, clickable=('head',), direct=True,
+        controls=tuple(c for c in base.controls if c.name in ('left','right')),
+        action_timeout=45, max_actions=8, max_age=base.max_age,
+        max_reconnects=base.max_reconnects,
+        help=('Select left or right arm first. Then use grasp on the center of the requested '
+              'object in the head camera. One grasp automatically approaches, closes, lifts '
+              'and retries empty grasps. Wait for its receipt while moving. Only cancel '
+              'to interrupt. If it fails, reassess the scene and choose a new point. '
+              'The wrist cameras are read-only.'))
+
 
 class Diagnostic(Skydive):
     def ask(self, ticket, text, im):
@@ -61,15 +80,18 @@ def run(mode):
     if not host or host.startswith('-'):
         raise SystemExit('Set DUPLEX_HOST to your SSH destination')
     profile=parsed_profile(json.loads((root/'rua/examples/direct.json').read_text()))
+    grasp = mode in ('offline-grasp','live-grasp')
+    if grasp:
+        profile = grasp_profile(profile)
     lift = os.getenv('DUPLEX_LIFT') == '1'
     if lift and mode not in ('memory-one', 'memory-six'):
         raise SystemExit('Lift advice requires memory-one or memory-six')
-    memory = mode in ('memory-one', 'memory-six')
+    memory = grasp or mode in ('memory-one', 'memory-six')
     recovery = mode == 'offline-recovery' or memory
     if recovery and not getattr(Policy, 'supports_reply_drain', False):
         raise SystemExit('Run mac-setup.sh to install the RUA recovery patch')
     count=6 if mode in ('live-six','memory-six') else 1
-    if mode not in ('live-pickup','live-six','memory-six','memory-one','offline-timing','offline-spatial','offline-recovery'):
+    if not grasp and mode not in ('live-pickup','live-six','memory-six','memory-one','offline-timing','offline-spatial','offline-recovery'):
         profile=replace(profile,max_reconnects=0)
     start = int(os.getenv('DUPLEX_START_LAYOUT', '0'))
     if start and (mode != 'memory-six' or not lift or start not in range(1,6)):
@@ -78,9 +100,11 @@ def run(mode):
         raise SystemExit('Run mac-setup.sh for forecast recovery')
     print('Reconnect limit',profile.max_reconnects,'max frame age',profile.max_age,flush=True)
     commands=iter([{'action':'left'},{'action':'move_z','mm':10},{'action':'done'}])
-    live=mode in ('live-check','live-pickup','live-six','memory-six','memory-one')
+    live=mode in ('live-grasp','live-check','live-pickup','live-six','memory-six','memory-one')
     remote='/tmp/duplex-'+secrets.token_hex(12)
     cmd='python -u adapter/mac_link.py'
+    if grasp:
+        cmd='bash batch-eagle.sh '+mode
     if mode=='sim-check':
         cmd='DUPLEX_MOTION_CHECK=1 CHECK_LAYOUTS=1 bash baseline.sh --scene-check >logs/mac-scene.log 2>&1 && grep -q "SCENE_CHECK_PASS 0 " logs/mac-scene.log && grep -E "OFFLINE_MOTION|SCENE_CHECK_PASS" logs/mac-scene.log'
     if mode in ('offline-timing','offline-spatial','offline-recovery'):
@@ -104,7 +128,14 @@ def run(mode):
         try:
             for index in range(start,count):
                 print('Episode',index+1,'of',count,flush=True)
-                if mode in ('offline-timing','offline-spatial','offline-recovery'):
+                if mode=='offline-grasp':
+                    from offline_timing import TimingBackend
+                    backend=TimingBackend()
+                    mark=json.loads(Path('fixtures/grasp-marks.json').read_text())['3']
+                    x,y=mark['pixel']
+                    backend.script=[(350,dict(action=mark['arm'])),(450,dict(action='grasp',x=x,y=y)),
+                                    (350,dict(action='done'))]
+                elif mode in ('offline-timing','offline-spatial','offline-recovery'):
                     backend=TimingBackend(spatial=mode=='offline-spatial', recovery=mode=='offline-recovery')
                 else:
                     backend=Diagnostic(use_codex_login=True) if live else VisionCallback(lambda *_:next(commands))
@@ -119,6 +150,8 @@ def run(mode):
                     conn.settimeout(45)
                     while line:=reader.readline(8000000):
                         request=json.loads(line)
+                        if grasp and request['op']=='reset' and 'white toy car' not in request['goal'].lower():
+                            raise RuntimeError('Expected white car before connecting')
                         if mode=='memory-one' and request['op']=='reset' and 'shovel' not in request['goal'].lower():
                             raise RuntimeError('Expected shovel layout before connecting')
                         if memory and request['op']=='observe':
@@ -152,5 +185,5 @@ def run(mode):
                 ssh.wait()
 if __name__=='__main__':
     cli=argparse.ArgumentParser()
-    cli.add_argument('mode',choices=['offline-check','live-check','sim-check','live-pickup','live-six','memory-six','memory-one','offline-timing','offline-spatial','offline-recovery'])
+    cli.add_argument('mode',choices=['offline-grasp','live-grasp','offline-check','live-check','sim-check','live-pickup','live-six','memory-six','memory-one','offline-timing','offline-spatial','offline-recovery'])
     sys.exit(run(cli.parse_args().mode))

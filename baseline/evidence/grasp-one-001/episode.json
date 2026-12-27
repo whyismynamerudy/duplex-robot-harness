@@ -1,0 +1,66 @@
+{
+  "layout": 3,
+  "seed": 0,
+  "camera_stride": 1,
+  "end": "environment ended",
+  "steps": 43,
+  "holds": 9,
+  "wall_s": 13.138360279845074,
+  "passed": true,
+  "final_lift_mm": 106.73469305038452,
+  "actions": [
+    {
+      "action": "right",
+      "frame": 2,
+      "step": 5,
+      "status": "completed"
+    },
+    {
+      "action": "grasp",
+      "frame": 6,
+      "step": 9,
+      "pixel": [
+        479,
+        229
+      ],
+      "arm": "right",
+      "grasp": [
+        {
+          "attempt": 1,
+          "xyz": [
+            0.3384849558689036,
+            -0.0817302565284182,
+            0.7824665637751107
+          ],
+          "yaw": 80.51037597812285,
+          "width": 0.03304408548962459,
+          "clearance": 0.175
+        }
+      ],
+      "frame_to_execution_ms": 1114.0324771404266
+    }
+  ],
+  "memory": {
+    "mark": [
+      {
+        "mark": 6,
+        "px": [
+          479,
+          229
+        ]
+      }
+    ],
+    "observed": 33,
+    "visible": 33,
+    "changes": [
+      [
+        10,
+        "fused",
+        [
+          "head",
+          "right_wrist"
+        ]
+      ]
+    ]
+  }
+}
