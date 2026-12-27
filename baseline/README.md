@@ -810,3 +810,87 @@ Skydive quota. To resume only untouched layouts after investigating a
 stop, set DUPLEX_START_LAYOUT to the next index (1 through 5). Both
 launchers skip earlier layouts. Keep each run's score file separately
 and match entries by layout_id, since episode numbering restarts.
+
+## Offline grasp planning and recovery
+
+[The planner](adapter/grasp.py) takes an arm, an image pixel and a calibrated
+head depth image. It segments the connected surface near that pixel,
+estimates its two principal horizontal axes and ranks local cross-sections
+by finger clearance, distance to the mark and distance to the center.
+The candidate specifies a world-frame grasp point, jaw heading and width.
+The existing RoboParty driver checks reachability through hover, descent,
+close, a 25 mm test lift and a final lift to 135 mm above the grasp.
+Approximate dry-run endpoints outside 9 mm or 4.5 degrees of vertical
+are rejected. A lower hover is considered when the surface allows it.
+
+The driver checks finger feedback after closing and throughout the lift.
+After an empty attempt it opens, retreats, returns home, projects the
+original 3D mark into the current camera, and excludes near-duplicate
+grasps. It stops after three attempts, a blocked retreat, a missing
+surface, a large shift, or an ambiguous payload. Gripper feedback alone
+does not establish task success. The planner never gets the target pose,
+reward, asset name, or a simulator segmentation mask.
+
+[The offline harness](adapter/grasp_probe.py) uses the first dispatched
+head click and arm from [the previous six attempts](fixtures/grasp-marks.json)
+on fresh instances of the same six seed-0 layouts. It samples depth at
+the start of the episode, not at the original decision time. It bypasses
+model reasoning and streaming, and replaces jog actions with planned
+controller movements. These experiments measure the planner given a
+mark, not autonomous model performance. Neither mode launches a model
+client. Live commands are unchanged.
+
+On the provisioned Eagle host, stage the adapter, fixture, rgbd.sh,
+score_grasp.py and tests. Use a separate run directory for each mode.
+
+```sh
+bash rgbd.sh grasp
+bash rgbd.sh grasp-miss
+source sim6-env.sh
+"$sim6/bin/python" -m unittest discover
+# Use each GRASP_PROBE output directory with the matching mode.
+"$sim6/bin/python" score_grasp.py results/grasp/NORMAL_RUN_ID
+"$sim6/bin/python" score_grasp.py results/grasp/MISS_RUN_ID --miss
+```
+
+The second mode substitutes an open command for the first executed close
+in each layout. Planning and subsequent feedback remain unchanged. A pass
+requires RoboDojo's normal success verdict after a different grasp.
+[The scorer](score_grasp.py) checks every layout against the simulator's
+separate score file, the retry cap and whether the injected miss was seen.
+
+### Offline findings and limits
+
+The initial development pass succeeded on four layouts. The conch's
+approach stopped outside the wrist tolerance, and the clock blocked the
+descent. After adding the pose check, a lower hover option and more palm
+clearance, [the next pass](results/grasp.json) succeeded on five of six.
+The conch slipped during the lift, then succeeded after a new observation
+and a change of grasp point and yaw. The clock's observed surface required
+about 178 mm of hover, above the fixed 175 mm limit, so the planner stopped
+before moving.
+
+In the [forced miss pass](results/grasp-miss.json) the robot recovered on
+scissors, shovel and both cars. After a missed close on the conch, it
+slipped on the second lift and the original mark no longer located a
+surface. The clock never reached close, so this pass tested five injected
+misses. The fixed marks and repeated layouts limit generalization. A
+nearby surface can be mistaken for the original object, and the planner
+does not search the entire table after losing the mark.
+
+The planner now raises the first hover to at least 30 mm above the
+highest segmented point. The [separate clock check](results/grasp-clock.json)
+succeeded at 112.83 mm. To repeat only that layout, run
+`bash rgbd.sh grasp-clock` or `bash rgbd.sh grasp-clock-miss` and pass
+`--clock` to the scorer, adding `--miss` for the second mode.
+
+The [clock miss follow-up](results/grasp-clock-miss.json) recovered at
+112.86 mm on attempt two. Across the five earlier injections and this
+separate follow-up, five of six deliberate misses recovered. The clock
+used the adjusted hover rule, so this is a pooled diagnostic.
+
+The [final run](results/grasp-final.json) used that adjusted rule on all
+six layouts in one simulator batch. [RoboDojo scored 6/6](results/grasp-official.json).
+Five succeeded on the first grasp and the conch on the second. This is
+an in-sample result with known marks, a calibrated depth camera and a
+local controller. The live Skydive result remains 3/6.

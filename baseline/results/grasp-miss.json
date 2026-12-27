@@ -1,0 +1,80 @@
+{
+  "miss_test": true,
+  "injections": 5,
+  "passed": 4,
+  "total": 6,
+  "recovered": 4,
+  "episodes": [
+    {
+      "layout": 0,
+      "injected": true,
+      "passed": true,
+      "lift_mm": 112.45,
+      "steps": 89,
+      "attempts": 2,
+      "failures": [
+        "close"
+      ],
+      "reason": "environment ended"
+    },
+    {
+      "layout": 1,
+      "injected": true,
+      "passed": true,
+      "lift_mm": 111.28,
+      "steps": 76,
+      "attempts": 2,
+      "failures": [
+        "close"
+      ],
+      "reason": "environment ended"
+    },
+    {
+      "layout": 2,
+      "injected": true,
+      "passed": false,
+      "lift_mm": -1.18,
+      "steps": 113,
+      "attempts": 2,
+      "failures": [
+        "close",
+        "lift"
+      ],
+      "reason": "no surface at mark"
+    },
+    {
+      "layout": 3,
+      "injected": true,
+      "passed": true,
+      "lift_mm": 110.57,
+      "steps": 81,
+      "attempts": 2,
+      "failures": [
+        "close"
+      ],
+      "reason": "environment ended"
+    },
+    {
+      "layout": 4,
+      "injected": true,
+      "passed": true,
+      "lift_mm": 111.61,
+      "steps": 73,
+      "attempts": 2,
+      "failures": [
+        "close"
+      ],
+      "reason": "environment ended"
+    },
+    {
+      "layout": 5,
+      "injected": false,
+      "passed": false,
+      "lift_mm": 0.0,
+      "steps": 0,
+      "attempts": 0,
+      "failures": [],
+      "reason": "no reachable grasp"
+    }
+  ]
+}

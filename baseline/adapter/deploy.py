@@ -181,6 +181,11 @@ def eval_one_episode(TASK_ENV,model_client):
     if os.getenv('DUPLEX_RGBD') == '1':
         if os.getenv('DUPLEX_SCENE_CHECK') != '1' or os.getenv('DUPLEX_LIVE'):
             raise RuntimeError('RGB-D replay is offline only')
+        if os.getenv('DUPLEX_GRASP') == '1':
+            if os.getenv('DUPLEX_SOCKET'):
+                raise RuntimeError('grasp probe requires a disconnected bridge')
+            from .grasp_probe import probe
+            return probe(TASK_ENV, ROOT, Loop, End)
         from .capture import capture
         return capture(TASK_ENV, Loop, ROOT)
     if os.getenv('DUPLEX_SCENE_CHECK')=='1':
