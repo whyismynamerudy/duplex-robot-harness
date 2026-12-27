@@ -1,0 +1,225 @@
+[
+  {
+    "action": "left",
+    "step": 7,
+    "status": "completed"
+  },
+  {
+    "action": "grasp",
+    "step": 12,
+    "arm": "left",
+    "pixel": [
+      295,
+      231
+    ],
+    "status": "completed"
+  },
+  {
+    "action": "shift",
+    "step": 71,
+    "arm": "left",
+    "command": {
+      "action": "shift",
+      "dx": 0,
+      "dy": 0,
+      "dz": 80
+    },
+    "status": "completed"
+  },
+  {
+    "action": "right",
+    "step": 91,
+    "status": "completed"
+  },
+  {
+    "action": "grasp",
+    "step": 96,
+    "arm": "right",
+    "pixel": [
+      402,
+      213
+    ],
+    "status": "completed"
+  },
+  {
+    "action": "shift",
+    "step": 144,
+    "arm": "right",
+    "command": {
+      "action": "shift",
+      "dx": 80,
+      "dy": 0,
+      "dz": 0
+    },
+    "status": "completed"
+  },
+  {
+    "action": "left",
+    "step": 164,
+    "status": "completed"
+  },
+  {
+    "action": "path",
+    "step": 170,
+    "arm": "left",
+    "command": {
+      "action": "path",
+      "points": [
+        [
+          0,
+          50
+        ],
+        [
+          19,
+          46
+        ],
+        [
+          35,
+          35
+        ],
+        [
+          46,
+          19
+        ],
+        [
+          50,
+          0
+        ],
+        [
+          46,
+          -19
+        ],
+        [
+          35,
+          -35
+        ],
+        [
+          19,
+          -46
+        ],
+        [
+          0,
+          -50
+        ],
+        [
+          -19,
+          -46
+        ],
+        [
+          -35,
+          -35
+        ],
+        [
+          -46,
+          -19
+        ],
+        [
+          -50,
+          0
+        ],
+        [
+          -46,
+          19
+        ],
+        [
+          -35,
+          35
+        ],
+        [
+          -19,
+          46
+        ],
+        [
+          0,
+          50
+        ]
+      ]
+    },
+    "status": "completed"
+  },
+  {
+    "action": "path",
+    "step": 274,
+    "arm": "left",
+    "command": {
+      "action": "path",
+      "points": [
+        [
+          -14,
+          12
+        ]
+      ]
+    },
+    "status": "completed"
+  },
+  {
+    "action": "path",
+    "step": 290,
+    "arm": "left",
+    "command": {
+      "action": "path",
+      "points": [
+        [
+          14,
+          12
+        ]
+      ]
+    },
+    "status": "completed"
+  },
+  {
+    "action": "path",
+    "step": 306,
+    "arm": "left",
+    "command": {
+      "action": "path",
+      "points": [
+        [
+          -20,
+          -6
+        ],
+        [
+          -16,
+          -12
+        ],
+        [
+          -10,
+          -16
+        ],
+        [
+          0,
+          -18
+        ],
+        [
+          10,
+          -16
+        ],
+        [
+          16,
+          -12
+        ],
+        [
+          20,
+          -6
+        ]
+      ]
+    },
+    "status": "completed"
+  },
+  {
+    "action": "shift",
+    "step": 335,
+    "arm": "left",
+    "command": {
+      "action": "shift",
+      "dx": -120,
+      "dy": 0,
+      "dz": 40
+    },
+    "status": "completed"
+  },
+  {
+    "action": "done",
+    "step": 363
+  }
+]

@@ -1,42 +1,53 @@
 # Duplex robot harness
 
-We built a spatial memory and grasp controller for [RoboParty’s Skydive-RUA](https://github.com/Roboparty/skydive-RUA). Skydive watches the live camera feeds, chooses an arm and points at the object. The harness tracks that point in 3D, plans a grasp and handles the lift while Skydive keeps watching.
+**Skydive passed 5 of 6 simulated pickups with our harness, up from 1 of 6 in our reconstruction of [RoboParty’s Skydive-RUA](https://github.com/Roboparty/skydive-RUA) direct-control baseline.** We ran each configuration once on the same six RoboDojo layouts.
 
-**The full harness passed 5 of 6 simulated pickups, compared with 1 of 6 for our reconstruction of the direct Skydive baseline.** Each successful pickup took two model commands, one to select the arm and one to grasp.
+The question was how much of a pickup Skydive should have to manage while watching live video. In direct control, it has to position the wrist, close the fingers and lift through separate commands. With the harness, Skydive chooses an arm and points at a surface. A local controller tracks that surface in 3D, plans the grasp and checks the lift while camera updates continue.
 
-[Results](#results) · [How it works](#how-a-grasp-works) · [Experiment setup](#experiment-setup) · [Reproduction](#inspect-or-run-the-experiment) · [Local browser demo](#single-camera-lab)
-
-## What the harness adds
-
-In RoboParty’s direct JSON setup, Skydive sees camera images and arm status. It issues separate commands to position the arm, adjust the wrist, close the gripper and lift. We used [RoboParty’s client and policy](https://github.com/Roboparty/skydive-RUA/tree/31199fc2e7154d96ed7731cc0c96e826104120c1) and rebuilt the missing motion executor with [SkyRUA](https://github.com/HexaFuture/SkyRUA) primitives. [RoboParty’s published episodes](https://github.com/Roboparty/skydive-RUA/tree/31199fc2e7154d96ed7731cc0c96e826104120c1/docs/robodojo) are available separately.
-
-We added three capabilities to that control loop.
-
-- **Spatial memory** tracks the selected surface across head and wrist cameras and tells Skydive where it was last seen.
-- **Lift verification** estimates how far the object has risen and tells Skydive when the evidence is uncertain. RoboDojo makes the final scoring decision.
-- **Grasp planning and recovery** turns a target pixel into an approach, grip and lift. The controller can retreat and try a different grip if the fingers close on empty space.
+[Results](#results) · [How it works](#how-a-grasp-works) · [Experiment setup](#experiment-setup) · [Two-arm demos](#beyond-the-benchmark) · [Get started](#get-started)
 
 ## Results
 
-We ran each configuration once on each of six [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo) layouts. A pass requires lifting the requested object **100 mm**. Each row adds to the previous configuration and links to our episode records.
+[RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo) scores a pickup when the requested object rises **100 mm**. Each row adds one capability and links to the six episode records. Connection failures and early stops count as misses.
 
 | Configuration | Pickups passed | Median episode time |
 |---|---:|---:|
-| [Skydive baseline](baseline/evidence/six-003/episodes.csv) | 1/6 | 34.38 s |
+| [Direct control, our reconstruction](baseline/evidence/six-003/episodes.csv) | 1/6 | 34.38 s |
 | [+ Spatial memory](baseline/evidence/memory-001/episodes.csv) | 1/6 | 79.11 s |
 | [+ Lift verification](baseline/evidence/lift-six-001/episodes.csv) | 3/6 | 78.28 s |
 | **[+ Grasp planning and recovery](baseline/evidence/grasp-six-001/episodes.csv)** | **5/6** | **12.58 s** |
 
-The baseline picked up the shovel. It stopped below the threshold on the scissors, conch and white car. The blue car and clock hit the connection limit. The full harness picked up every object except the conch, where the selected frames expired before grasp motion could start. [Baseline report](baseline/evidence/six-003/README.md) · [Grasp scores](baseline/evidence/grasp-six-001/_result.json) · [Action counts](baseline/evidence/grasp-six-001/summary.json)
+Spatial memory alone matched the baseline. With all three additions, **each successful pickup took two model commands**. The baseline picked up the shovel. It stopped below the threshold on the scissors, conch and white car. The blue car and clock hit the connection limit. The full harness picked up every object except the conch, where the selected frames expired before grasp motion could start. [Baseline report](baseline/evidence/six-003/README.md) · [Grasp scores](baseline/evidence/grasp-six-001/_result.json) · [Action counts](baseline/evidence/grasp-six-001/summary.json)
 
 **How to read these numbers.** Times include failed episodes and exclude simulator setup. Early stops can shorten the median. We tested familiar layouts in simulation. The action budget and control interface changed in grasp mode, and [connection handling changed during the lift trials](baseline/README.md#six-live-pickups-with-revised-lift-advice). These runs show how the combined system performed. They cannot isolate each component’s contribution or predict performance on a physical robot.
 
-## How a grasp works
+### Same white car, two control interfaces
+
+[![Head and right wrist views of the white car pickup. Direct control stops below the target and the harness passes.](demos/pickup.gif)](demos/pickup.mp4)
+
+[Full comparison (MP4)](demos/pickup.mp4) · Both sides start at the first simulator frame and play at the same rate. The shorter replay holds its final frame. The header shows elapsed wall time.
 
 On the white car, the baseline used 24 model actions and stopped at **70.60 mm**. With the harness, Skydive selected the right arm and sent the following head-camera pixel. The car reached **106.73 mm** and passed.
 
 ```json
 {"action":"grasp","x":479,"y":230}
+```
+
+## How a grasp works
+
+We used [RoboParty’s client and policy](https://github.com/Roboparty/skydive-RUA/tree/31199fc2e7154d96ed7731cc0c96e826104120c1) and reconstructed the missing motion executor with [SkyRUA](https://github.com/HexaFuture/SkyRUA) primitives. The baseline row reports our run. See [RoboParty’s published episodes](https://github.com/Roboparty/skydive-RUA/tree/31199fc2e7154d96ed7731cc0c96e826104120c1/docs/robodojo) for their results.
+
+```mermaid
+flowchart LR
+    C[Head and wrist cameras] -->|RGB| S[Skydive]
+    C -->|RGB and depth| M[Spatial memory]
+    S -->|Arm and pixel| G[Grasp planner]
+    M -->|3D target| G
+    G --> A[Arm controller]
+    A -->|Grip feedback| G
+    M --> V[Lift estimator]
+    V -->|Progress and uncertainty| S
+    M -->|Visibility and age| S
 ```
 
 1. **Bind the click to a frame.** The [bridge](baseline/adapter/deploy.py) retrieves the depth image paired with the selected RGB frame. It rejects missing frames and checks the surface against the latest view. A shift over 15 mm blocks the grasp.
@@ -59,9 +70,41 @@ The [offline geometry experiments](baseline/README.md#persistent-multi-view-geom
 
 [Pinned revisions](baseline/results/revisions.txt) · [Asset provenance](baseline/README.md#provenance) · [Full experiment history](baseline/README.md#six-layout-baseline-dec-26-2026)
 
-## Inspect or run the experiment
+## Beyond the benchmark
 
-**Offline, no model or GPU required.** From the repository root, verify the baseline against the saved RoboDojo scores and regenerate its CSV and summary. Open the grasp episode table alongside it. The published grasp records include aggregate and per-layout results. Raw session logs and videos stay local.
+We also tried two custom Isaac Sim tasks. These clips show what Skydive did with additional controls for coordinating arms and following paths. They are separate from the six scored pickups. The public runner covers the pickup experiment. The custom scenes and controllers are experimental and aren’t included here.
+
+### Lift a box with both arms
+
+[![Both grippers close on the orange handles and raise the box together.](demos/box.gif)](demos/box.mp4)
+
+[Box lift (MP4)](demos/box.mp4) · [Direct-control retry (MP4)](demos/box-direct.mp4)
+
+The prompt assigned one handle to each hand. Skydive located both handles in the image. A dedicated controller synchronized the grips and raised both arms together. The **580 g box rose 130.63 mm** at its center, with both ends clearing 100 mm.
+
+Direct control issued commands to one arm at a time. We stopped the first attempt after repeated idle cancellations. On the recorded retry, the left hand pushed the box sideways before the session hit its reconnect limit.
+
+### Uncap a marker and draw a smiley
+
+[![Skydive grasps the marker, pulls off the cap and draws a face. Orange points show model commands and blue shows simulated ink.](demos/waypoints.gif)](demos/waypoints.mp4)
+
+[Drawing replay (MP4)](demos/waypoints.mp4) · [All 13 model commands (JSON)](demos/waypoints.json) · [Direct-control attempt (MP4)](demos/pen-direct.mp4)
+
+Skydive chose where to grasp the marker and cap, lifted the marker with the left hand and pulled the cap off with the right. It then supplied **26 points across four paths** for the outline, two eyes and smile. The orange dots show its waypoints. The blue trace records where the simulated tip came close enough to the paper to leave ink.
+
+The prompt described the grip area and motion constraints. The controller interpolated between points, lifted between strokes and used simulator feedback about the tip to keep it on the page. There was no stored face or circle command. We judged the drawing visually.
+
+In the direct attempt, the marker rose about 79 mm and the cap came off, but the gripper lost the cap and no face was drawn. The scene required a lift of the capped pair to enable ink, a condition this attempt missed.
+
+**What these demos establish.** Both tasks worked with the extra controls in the runs shown. The drawing run also used a longer frame-age limit (2.8 s versus 1.8 s) and a different command budget (24 versus 80). The direct attempts leave open whether Skydive could complete either task with more trials or a different strategy. Repeated runs with matched limits and unseen layouts would help measure reliability.
+
+## Get started
+
+**Try spatial memory in a browser.** The [single-camera lab](#single-camera-lab) runs locally without Skydive or Isaac Sim. Mark a cube, pan away, move it and return to compare its remembered location with the next observation.
+
+### Inspect or run the experiment
+
+**Offline, no model or GPU required.** From the repository root, verify the baseline against the saved RoboDojo scores and regenerate its CSV and summary. Open the grasp episode table alongside it. The published grasp records include aggregate and per-layout results. Raw session logs stay local. The videos above replay simulator frames, so clip duration differs from wall time.
 
 ```sh
 python3 baseline/summarize-six.py baseline/evidence/six-003
@@ -87,8 +130,10 @@ See the [experiment log](baseline/README.md) for offline checks, connection diag
 
 The browser lab is a separate, model-free simulation for exploring spatial memory with one RGB camera. The RoboDojo scores above come from the three-camera setup.
 
-
 Run `npm ci` and `npm start` with Node 18+ and a WebGL 2 browser. Open [Camera lab](http://127.0.0.1:4173/). The local server binds only to loopback. Each tab is a separate simulation. Keep the tab visible and reload to start over.
+
+<details>
+<summary>Lab walkthrough, camera assumptions and tests</summary>
 
 ### Try an off-camera change
 
@@ -122,3 +167,5 @@ For a screen-agent trial, use an isolated desktop showing only the camera lab. A
 4. **Interrupt.** Press **Stop** or Escape. Motion freezes immediately and pending actions are discarded. A held cube stays held. **Clear stop** permits a fresh command. **Cancel** abandons the current task without latching a stop. **Reset** clears the episode, including marks and history, and preserves the stop latch.
 
 Drag to orbit, scroll to zoom, or switch to fixed top and front views. The tag icon hides overlays. The next button restores the current camera. The download button exports session JSON with commands, outcomes, marks, last acknowledged state, recent events and approximately ten minutes of recent position samples. Coordinates are in metres relative to the centre of the table, with Y up. Times are simulated seconds. Reloading starts over.
+
+</details>
