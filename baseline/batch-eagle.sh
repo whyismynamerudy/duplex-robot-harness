@@ -20,9 +20,9 @@ case "${1:-}" in
         [[ $start =~ ^[0-5]$ ]] || exit 2
         export LIVE_LAYOUTS=$((6-start))
         ;;
-    live-grasp|offline-grasp)
+    live-grasp-six|live-grasp|offline-grasp)
         launcher=memory-six.sh
-        export LIVE_LAYOUTS=1
+        if [[ $1 != live-grasp-six ]]; then export LIVE_LAYOUTS=1; fi
         lift=1
         grasp=1
         if [[ $1 == offline-grasp ]]; then live=0; fi

@@ -927,3 +927,27 @@ the saved mark. The controller used a single grasp attempt. RoboDojo
 ended the episode during the lift, before a separate grasp receipt or
 finish command. No timeouts or reconnects occurred. This is a single
 live result with a different action interface from the six-layout run.
+
+## Live six-layout grasp run
+
+After staging the updated launcher and adapter, run
+`.mac/.venv/bin/python mac-client.py live-grasp-six` from this directory
+to use six live Skydive sessions. The launcher checks the goal before
+each connection. The model selects both arm and pixel on each layout.
+The eight-action budget, grasp planner, lift messages and motion checks
+match the single white car test. No saved clicks are passed to the model.
+
+[RoboDojo scored 5/6](evidence/grasp-six-001/_result.json) in one fresh
+seed-0 batch. [Each success](evidence/grasp-six-001/episodes.csv) took one
+arm selection and one grasp command. The simulator ended each successful
+pickup during the lift, explaining the five unfinished action receipts
+in the [summary](evidence/grasp-six-001/summary.json). Median episode
+time was 12.58 seconds excluding simulator startup and layout changes.
+
+On the conch, observations expired during planning before any of the six
+grasp commands started motion. The controller cancelled all six. The
+episode ended at the eight-action limit and included one reconnect for
+idle cancels. The summary's timeout counter measures expired model requests,
+which are separate from observation timeouts. The earlier 3/6 run used
+a different interface, action budget and bridge configuration. These
+single attempts on familiar layouts cannot isolate the planner's effect.

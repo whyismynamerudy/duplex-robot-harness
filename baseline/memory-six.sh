@@ -19,7 +19,7 @@ launcher=$(mktemp ./rgbd-run.XXXXXX)
 trap 'rm -f "$launcher"; rm -rf "$tree"' EXIT
 tar -C dojo6 --exclude=.git --exclude=eval_result -cf - . | tar -C "$tree" -xf -
 # One-shot recovery probe uses the original shovel layout, without renumbering it.
-if [[ ${DUPLEX_GRASP_ACTION:-0} == 1 ]]; then
+if [[ ${DUPLEX_GRASP_ACTION:-0} == 1 && $LIVE_LAYOUTS == 1 ]]; then
     [[ $start == 0 && $LIVE_LAYOUTS == 1 ]]
     manager="$tree/env/seed_manager/seed_manager.py"
     sed -i 's/^        all_layout_ids = list(range(len(matching_files)))$/        all_layout_ids = [3]/' "$manager"

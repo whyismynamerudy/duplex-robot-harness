@@ -31,6 +31,16 @@ class GraspCommand(unittest.TestCase):
                         dict(action='grasp',x=0,y=0,arm='right'),dict(action='move_z',mm=10)]:
             self.assertIsNone(resolve_command(self.profile,self.obs,payload))
 
+    def test_batch_goal_guard(self):
+        check = client['check_grasp_goal']
+        for index, target in enumerate(client['GRASP_TARGETS']):
+            check('live-grasp-six', index, 'Pick up the '+target+' by 10 cm.')
+            with self.assertRaises(RuntimeError):
+                check('live-grasp-six', (index+1)%6, target)
+            if index != 3:
+                with self.assertRaises(RuntimeError):
+                    check('live-grasp', 0, target)
+
     def test_prompt_and_controls(self):
         policy = Policy(self.profile,VisionCallback(lambda *_:None))
         policy.goal = 'Test'

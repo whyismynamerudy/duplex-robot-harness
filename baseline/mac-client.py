@@ -72,6 +72,16 @@ def check_memory_session(journal):
             raise RuntimeError(f"Stopping before next session after {entry['why']} limit")
 
 
+GRASP_TARGETS = ('mint green scissors', 'lavender plastic shovel', 'conch shell',
+                 'white toy car', 'blue race toy car', 'mint green alarm clock')
+
+
+def check_grasp_goal(mode, index, goal):
+    expected = GRASP_TARGETS[index if mode == 'live-grasp-six' else 3]
+    if expected not in goal.lower():
+        raise RuntimeError(f'Expected {expected} before connecting')
+
+
 def run(mode):
     if sys.platform!='darwin': raise SystemExit('Requires native macOS')
     host=os.getenv('DUPLEX_HOST')
@@ -80,7 +90,7 @@ def run(mode):
     if not host or host.startswith('-'):
         raise SystemExit('Set DUPLEX_HOST to your SSH destination')
     profile=parsed_profile(json.loads((root/'rua/examples/direct.json').read_text()))
-    grasp = mode in ('offline-grasp','live-grasp')
+    grasp = mode in ('offline-grasp','live-grasp','live-grasp-six')
     if grasp:
         profile = grasp_profile(profile)
     lift = os.getenv('DUPLEX_LIFT') == '1'
@@ -90,7 +100,7 @@ def run(mode):
     recovery = mode == 'offline-recovery' or memory
     if recovery and not getattr(Policy, 'supports_reply_drain', False):
         raise SystemExit('Run mac-setup.sh to install the RUA recovery patch')
-    count=6 if mode in ('live-six','memory-six') else 1
+    count=6 if mode in ('live-six','memory-six','live-grasp-six') else 1
     if not grasp and mode not in ('live-pickup','live-six','memory-six','memory-one','offline-timing','offline-spatial','offline-recovery'):
         profile=replace(profile,max_reconnects=0)
     start = int(os.getenv('DUPLEX_START_LAYOUT', '0'))
@@ -100,7 +110,7 @@ def run(mode):
         raise SystemExit('Run mac-setup.sh for forecast recovery')
     print('Reconnect limit',profile.max_reconnects,'max frame age',profile.max_age,flush=True)
     commands=iter([{'action':'left'},{'action':'move_z','mm':10},{'action':'done'}])
-    live=mode in ('live-grasp','live-check','live-pickup','live-six','memory-six','memory-one')
+    live=mode in ('live-grasp-six','live-grasp','live-check','live-pickup','live-six','memory-six','memory-one')
     remote='/tmp/duplex-'+secrets.token_hex(12)
     cmd='python -u adapter/mac_link.py'
     if grasp:
@@ -150,8 +160,8 @@ def run(mode):
                     conn.settimeout(45)
                     while line:=reader.readline(8000000):
                         request=json.loads(line)
-                        if grasp and request['op']=='reset' and 'white toy car' not in request['goal'].lower():
-                            raise RuntimeError('Expected white car before connecting')
+                        if grasp and request['op']=='reset':
+                            check_grasp_goal(mode,index,request['goal'])
                         if mode=='memory-one' and request['op']=='reset' and 'shovel' not in request['goal'].lower():
                             raise RuntimeError('Expected shovel layout before connecting')
                         if memory and request['op']=='observe':
@@ -185,5 +195,5 @@ def run(mode):
                 ssh.wait()
 if __name__=='__main__':
     cli=argparse.ArgumentParser()
-    cli.add_argument('mode',choices=['offline-grasp','live-grasp','offline-check','live-check','sim-check','live-pickup','live-six','memory-six','memory-one','offline-timing','offline-spatial','offline-recovery'])
+    cli.add_argument('mode',choices=['offline-grasp','live-grasp','live-grasp-six','offline-check','live-check','sim-check','live-pickup','live-six','memory-six','memory-one','offline-timing','offline-spatial','offline-recovery'])
     sys.exit(run(cli.parse_args().mode))

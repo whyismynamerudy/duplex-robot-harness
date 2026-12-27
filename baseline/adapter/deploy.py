@@ -286,7 +286,7 @@ def eval_one_episode(TASK_ENV,model_client):
     lm=parser.layout_manager
     target=lm.get_instance_name(label='target',env_idx=0)
     initial=float(parser.pre_state[0][target]['pose'][2])
-    if os.getenv('DUPLEX_GRASP_ACTION')=='1' and layout != 3:
+    if os.getenv('DUPLEX_GRASP_ACTION')=='1' and os.getenv('LIVE_LAYOUTS')!='6' and layout != 3:
         raise ValueError('expected white car layout')
     output=ROOT/'results'/('grasp-bridge' if offline_grasp else 'live')
     if not os.getenv('DUPLEX_SOCKET'):
