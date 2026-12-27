@@ -1,0 +1,7 @@
+part,layout,target,passed,lift_mm,seconds,dispatches,timeouts,reconnects,discarded_forecasts,hints,end,limit
+1,0,mint green scissors,False,0.0,25.41,14,1,2,0,14,backend stopped,connection
+2,1,lavender plastic shovel,True,103.422,101.53,61,0,0,0,62,environment ended,
+2,2,conch shell,True,100.057,44.63,24,0,0,2,25,environment ended,
+2,3,white toy car,False,0.0,148.77,64,2,2,2,90,backend stopped,action budget
+2,4,blue race toy car,True,105.976,129.34,68,0,0,5,77,environment ended,
+2,5,mint green alarm clock,False,-747.781,55.02,20,5,0,3,35,backend stopped,stale clicks

@@ -784,3 +784,29 @@ a 40 mm rise. The simulator reached the goal during that move. A further
 10 mm proposal on ticket 31 never dispatched. The policy never called
 done. This single pickup does not establish the effect of the wording
 or update the six-layout benchmark.
+
+## Six live pickups with revised lift advice
+
+On December 26, the [six first attempts](evidence/lift-six-001/episodes.csv)
+passed 3/6 across two RoboDojo runs. The [first score file](evidence/lift-six-001/part-1.json)
+covers scissors. Two failed moves and one cancelled motion invalidated
+pending forecasts, exhausting the reconnect budget. The guard stopped the
+batch before opening another model session. Scissors counts as a failure.
+
+Before the [remaining five layouts](evidence/lift-six-001/part-2.json),
+we changed the bridge to consume and discard a reply to an invalidated
+forecast before inviting a fresh decision. The 1.8-second motion freshness
+limit, two reconnects, advice and 80-action budget stayed unchanged.
+The five episodes discarded 12 such forecasts. The shovel, conch and blue
+car passed. The white car exhausted its action budget. The alarm clock
+ended 748 mm below its starting height and the policy stopped at the
+stale reply limit. Neither stopped layout was retried. This combined
+score cannot isolate the effect of lift wording or bridge recovery.
+
+For a new batch, install the current Mac patch with mac-setup.sh and
+stage batch-eagle.sh and memory-six.sh on Eagle. The live command
+`DUPLEX_LIFT=1 .mac/.venv/bin/python mac-client.py memory-six` consumes
+Skydive quota. To resume only untouched layouts after investigating a
+stop, set DUPLEX_START_LAYOUT to the next index (1 through 5). Both
+launchers skip earlier layouts. Keep each run's score file separately
+and match entries by layout_id, since episode numbering restarts.

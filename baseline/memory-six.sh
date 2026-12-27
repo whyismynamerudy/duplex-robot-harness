@@ -2,7 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${DUPLEX_SOCKET:?Requires Mac bridge}"
-[[ ${DUPLEX_LIVE:-} == 1 && ${LIVE_LAYOUTS:-} =~ ^(1|6)$ ]]
+start=${DUPLEX_START_LAYOUT:-0}
+[[ ${DUPLEX_LIVE:-} == 1 && $start =~ ^[0-5]$ ]]
+[[ ${LIVE_LAYOUTS:-} == "$((6-start))" || ( $start == 0 && ${LIVE_LAYOUTS:-} == 1 ) ]]
 unset DUPLEX_RGBD DUPLEX_SPATIAL DUPLEX_TIMING_CHECK DUPLEX_SCENE_CHECK
 export DUPLEX_LANDMARK=1 DUPLEX_SIM=6 DUPLEX_CAMERA_STRIDE=1
 tree=$(mktemp -d ./dojo-depth.XXXXXX)
@@ -10,7 +12,11 @@ launcher=$(mktemp ./rgbd-run.XXXXXX)
 trap 'rm -f "$launcher"; rm -rf "$tree"' EXIT
 tar -C dojo6 --exclude=.git --exclude=eval_result -cf - . | tar -C "$tree" -xf -
 # One-shot recovery probe uses the original shovel layout, without renumbering it.
-if [[ $LIVE_LAYOUTS == 1 ]]; then
+if [[ $start != 0 ]]; then
+    manager="$tree/env/seed_manager/seed_manager.py"
+    sed -i "s/^        all_layout_ids = list(range(len(matching_files)))$/        all_layout_ids = list(range($start, 6))/" "$manager"
+    grep -Fxq "        all_layout_ids = list(range($start, 6))" "$manager"
+elif [[ $LIVE_LAYOUTS == 1 ]]; then
     manager="$tree/env/seed_manager/seed_manager.py"
     sed -i 's/^        all_layout_ids = list(range(len(matching_files)))$/        all_layout_ids = [1]/' "$manager"
     grep -Fxq '        all_layout_ids = [1]' "$manager"

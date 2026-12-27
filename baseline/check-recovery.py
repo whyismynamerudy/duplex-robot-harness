@@ -15,7 +15,7 @@ from offline_timing import TimingBackend
 
 
 class Recovery(unittest.TestCase):
-    def exercise(self, script, *, grace=1.0, forecast=False):
+    def exercise(self, script, *, grace=1.0, forecast=False, reject=False):
         profile = parsed_profile(json.loads((ROOT/'examples/direct.json').read_text()))
         backend = TimingBackend()
         backend.script = script
@@ -34,6 +34,9 @@ class Recovery(unittest.TestCase):
                         self.assertTrue(forecast and action.name == 'move_z')
                         active = action.id
                         self.assertTrue(policy.predict_next(active, '10 mm up'))
+                    if active and reject and backend.attempt == 2:
+                        policy.feedback(active, 'failed', 'target below table')
+                        active = None
                     if active and not policy.valid(active):
                         policy.feedback(active, 'cancelled')
                         break
@@ -44,6 +47,15 @@ class Recovery(unittest.TestCase):
             rows = [json.loads(line) for line in events.splitlines()]
             self.assertFalse([e for e in rows if e['event'] == 'error'])
             return rows
+
+    def test_failed_forecast(self):
+        rows = self.exercise([(200, {'action':'move_z','mm':10}),
+                              (400, {'action':'move_z','mm':40}),
+                              (200, {'action':'move_z','mm':10}),
+                              (300, {'action':'cancel'})], forecast=True, reject=True)
+        self.assertEqual([e['mm'] for e in rows if e['event']=='decision'], [10,10])
+        self.assertTrue(any(e.get('reason')=='invalidated forecast' for e in rows))
+        self.assertFalse(any(e['event']=='reconnect' for e in rows))
 
     def test_stock_expiration(self):
         rows = self.exercise([(1900, {'action':'left'})]*3, grace=0)

@@ -62,8 +62,8 @@ def run(mode):
         raise SystemExit('Set DUPLEX_HOST to your SSH destination')
     profile=parsed_profile(json.loads((root/'rua/examples/direct.json').read_text()))
     lift = os.getenv('DUPLEX_LIFT') == '1'
-    if lift and mode != 'memory-one':
-        raise SystemExit('Lift advice requires memory-one')
+    if lift and mode not in ('memory-one', 'memory-six'):
+        raise SystemExit('Lift advice requires memory-one or memory-six')
     memory = mode in ('memory-one', 'memory-six')
     recovery = mode == 'offline-recovery' or memory
     if recovery and not getattr(Policy, 'supports_reply_drain', False):
@@ -71,6 +71,11 @@ def run(mode):
     count=6 if mode in ('live-six','memory-six') else 1
     if mode not in ('live-pickup','live-six','memory-six','memory-one','offline-timing','offline-spatial','offline-recovery'):
         profile=replace(profile,max_reconnects=0)
+    start = int(os.getenv('DUPLEX_START_LAYOUT', '0'))
+    if start and (mode != 'memory-six' or not lift or start not in range(1,6)):
+        raise SystemExit('Start layout requires a lift batch and index 1..5')
+    if lift and not getattr(Policy,'supports_forecast_drain',False):
+        raise SystemExit('Run mac-setup.sh for forecast recovery')
     print('Reconnect limit',profile.max_reconnects,'max frame age',profile.max_age,flush=True)
     commands=iter([{'action':'left'},{'action':'move_z','mm':10},{'action':'done'}])
     live=mode in ('live-check','live-pickup','live-six','memory-six','memory-one')
@@ -83,8 +88,10 @@ def run(mode):
         cmd='bash offline-timing.sh' + (' spatial' if mode=='offline-spatial' else '')
     if mode=='live-pickup':
         cmd='DUPLEX_LIVE=1 LIVE_LAYOUTS=1 bash baseline.sh >logs/mac-pickup.log 2>&1'
-    if mode in ('live-six','memory-six'):
-        cmd='bash batch-eagle.sh' + (' memory' if mode=='memory-six' else '')
+    if mode=='live-six':
+        cmd='bash batch-eagle.sh'
+    if mode=='memory-six':
+        cmd=f'bash batch-eagle.sh memory-lift {start}' if lift else 'bash batch-eagle.sh memory'
     if mode=='memory-one':
         cmd='bash batch-eagle.sh shovel-lift' if lift else 'bash batch-eagle.sh shovel'
     with tempfile.TemporaryDirectory(dir=root) as folder, socket.socket(socket.AF_UNIX) as listener:
@@ -95,7 +102,7 @@ def run(mode):
         ssh=subprocess.Popen(['ssh','-T','-o','ExitOnForwardFailure=yes','-R',remote+':'+local,
             host,f'cd ~/projects/duplex-robot-harness && source activate.sh && export DUPLEX_SOCKET={remote} && trap "rm -f {remote}" EXIT && {cmd}'])
         try:
-            for index in range(count):
+            for index in range(start,count):
                 print('Episode',index+1,'of',count,flush=True)
                 if mode in ('offline-timing','offline-spatial','offline-recovery'):
                     backend=TimingBackend(spatial=mode=='offline-spatial', recovery=mode=='offline-recovery')
